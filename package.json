@@ -1,0 +1,16 @@
+{
+  "name": "jr-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "jr-agent：给一个人做很多网站的人用的本地工作台。随手记、AI 自动整理成待办、按日历回看、周复盘；agent 可以从命令行领任务、写记录。本地优先，零依赖。",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": { "jot": "bin/jot.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "open": "node bin/jot.mjs open",
+    "test": "node --test \"test/*.test.mjs\"",
+    "icons": "node scripts/make-icons.mjs"
+  }
+}

@@ -1,0 +1,66 @@
+/* ---------- 总览（overview.js，#/overview）：上面一排指标格（board.css 的 .kb-tiles），下面所有站一张总表放在圆角面板里 ---------- */
+/* 列多，页面放宽一点；窗口窄了表格在面板里左右滚，站名那列钉在左边 */
+:root[data-page="overview"] #view { max-width: 1640px; }
+.ov-state { font-size: 12.5px; color: var(--ink-3); }
+.ov-page .kb { margin-bottom: 0; }
+/* 指标格：这一路还没回来时放一条灰条，高度和数一样，回来了不跳 */
+.ov-board .kb-tile-v { min-height: 31px; }
+.ov-board .kb-tile > small { min-height: 1.5em; }
+.ov-tw { display: inline-block; width: 64px; height: 20px; margin-top: 6px; border-radius: 6px; background: var(--fill-2); vertical-align: top; animation: ovPulse 1.1s ease-in-out infinite alternate; }
+.ov-tw.s { width: 110px; height: 10px; margin-top: 4px; border-radius: 4px; }
+.ov-board .kb-tile-l .dv-chg { padding: 1px 6px; font-size: 11.5px; }
+.ov-board .kb-tile > small .over { color: var(--over); }
+
+/* 表格面板：和 .kb-list 一样的边、圆角、阴影 */
+.ov-panel { border: 1px solid var(--line); border-radius: 14px; background: var(--raise); box-shadow: var(--shadow); overflow: hidden; }
+.ov-wrap { overflow-x: auto; }
+.ov-empty { padding: 26px 18px; }
+.ov-table { width: 100%; min-width: 1080px; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.ov-table th, .ov-table td { padding: 11px 9px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; font-weight: 400; }
+.ov-table tr > :first-child { padding-left: 18px; }
+.ov-table tr > :last-child { padding-right: 18px; }
+.ov-table tbody tr:last-child > * { border-bottom: 0; }
+.ov-table thead th { padding-top: 6px; padding-bottom: 8px; font-size: 12px; line-height: 1.35; color: var(--ink-3); white-space: nowrap; }
+/* 分组那一行：业务、访客、搜索……每组底下一道线，把同组的几列框在一起 */
+.ov-g th { padding-top: 14px; padding-bottom: 4px; border-bottom: 0; text-align: center; font-size: 12px; letter-spacing: .08em; color: var(--ink-2); }
+.ov-g th:not(:first-child) { box-shadow: inset 0 -1px 0 var(--ink-4); }
+.ov-g th + th { border-left: 10px solid transparent; background-clip: padding-box; }
+.ov-h th { border-bottom: 1px solid var(--line); }
+.ov-h th small { display: block; font-size: 11px; color: var(--ink-4); }
+.ov-h th[data-ov-sort] { cursor: pointer; user-select: none; transition: color .12s; }
+.ov-h th[data-ov-sort]:hover, .ov-h th.on { color: var(--ink); }
+.ov-h th i { margin-left: 3px; font-style: normal; }
+/* 站名那列：钉在左边，背景不透明（面板的底色），左右滚时盖住后面的数 */
+.ov-table .ov-site, .ov-table tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 200px; max-width: 270px; text-align: left; background: var(--raise); }
+.ov-site a { display: flex; align-items: center; gap: 9px; min-width: 0; color: inherit; }
+.ov-site a > span, .ov-site > span { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.ov-site b { font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-site small { font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-site a:hover b { text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.ov-paused-tag { color: var(--over); }
+.ov-table tbody tr[data-href] { cursor: pointer; }
+.ov-table tbody tr[data-href]:hover > * { background-image: linear-gradient(var(--fill), var(--fill)); }
+.ov-table tr[hidden] { display: none; }
+/* 一格：数，下面一行小字是涨跌或者补充 */
+.ov-c b { display: block; font: 500 15px/1.35 var(--sans); letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.ov-c .ov-of { margin-left: 3px; font-style: normal; font-weight: 400; font-size: 12px; color: var(--ink-3); }
+.ov-s { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.35; color: var(--ink-3); white-space: nowrap; }
+.ov-s .dv-chg { font-size: 11.5px; }
+.ov-zero b { color: var(--ink-3); }
+.ov-na { color: var(--ink-4); }
+.ov-na small { font-size: 12px; }
+.ov-bad { font-size: 12.5px; color: var(--over); }
+.ov-warn { color: var(--over); }
+.ov-wait i { display: inline-block; width: 34px; height: 11px; margin-top: 6px; border-radius: 4px; background: var(--fill-2); animation: ovPulse 1.1s ease-in-out infinite alternate; }
+@keyframes ovPulse { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ov-wait i, .ov-tw { animation: none; } }
+/* 全部加起来那一行：浅底、加粗 */
+.ov-table tr.ov-total > * { background-color: var(--raise); background-image: linear-gradient(var(--fill), var(--fill)); }
+.ov-total .ov-site b { font-weight: 600; }
+.ov-total .ov-c b { font-weight: 600; }
+/* 暂停的站：默认收着，按钮在表格最下面 */
+.ov-fold td { padding: 12px 18px 12px; text-align: left; }
+.ov-fold td:first-child { position: static; }
+@media (max-width: 640px) {
+  .ov-table .ov-site, .ov-table tr > :first-child { min-width: 160px; }
+}

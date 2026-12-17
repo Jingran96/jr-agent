@@ -1,0 +1,113 @@
+/* 外链页（backlinks.js、backlinks-free.js）。上面的看板用 board.css；表格沿用 data.css 的 .dm-t，放进和 .kb-list 一样的圆角面板，
+   改成一行一条、行之间用细线分开（行下面会插表单，斑马纹会乱） */
+.bl-head .bl-acts-top { display: flex; gap: 8px; padding-bottom: 5px; }
+.bl-bar { flex-wrap: wrap; }
+.bl-bar .tv-left { flex-wrap: wrap; gap: 10px 14px; }
+.bl-bar .seg .n, .bl-sec .seg .n { margin-left: 5px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.bl-bar .seg button.on .n, .bl-sec .seg button.on .n { color: var(--ink-2); }
+.bl-bar select, .bl-sec select { max-width: 220px; }
+.bl-tabs button { font-size: 12.5px; }
+.bl-sortl { margin-right: -6px; font-size: 12px; }
+/* 列表小标题：搜索框和筛选放右边，窄了折到下一行 */
+.bl-page .kb { margin-bottom: 0; }
+.bl-sec { gap: 10px 12px; }
+.bl-sec .tv-search { width: min(300px, 100%); }
+.bl-sec .seg { flex-wrap: wrap; margin-left: auto; }
+/* 看板：指标格的小字里有名字（有问题的发布站），放不下就省略 */
+.bl-board .kb-tile > small .over { color: var(--over); }
+.bl-board .kb-rk-n .tv-ic { flex: none; }
+
+.bl-panel .dm-scroll { overflow-x: auto; }
+.bl-empty { padding: 26px 18px; }
+.bl-t { margin: 0; }
+.bl-t th { padding-top: 12px; padding-bottom: 9px; }
+.bl-t td { vertical-align: top; padding-top: 11px; padding-bottom: 11px; }
+.bl-t tbody tr:nth-child(odd) td { background: none; }
+.bl-t tbody tr td { border-radius: 0 !important; border-top: 1px solid var(--line); }
+.bl-t tbody tr.bl-r:hover td { background: var(--fill); }
+.bl-t tbody tr.bl-edit td { border-top: 0; padding: 4px 18px 18px; background: var(--fill); white-space: normal; }
+.bl-t tbody tr.bl-r:has(+ .bl-edit) td { background: var(--fill); }
+.bl-t b { font-weight: 600; color: var(--ink); }
+.bl-t th:last-child, .bl-t tr.bl-r td:last-child { padding-right: 18px; }
+.bl-t th:first-child, .bl-t tr.bl-r td:first-child { padding-left: 18px; }
+
+.bl-media { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+a.bl-media:hover span { text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.bl-s { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.bl-s .now { color: var(--now); }
+.bl-when { margin-right: 4px; font-size: 11.5px; color: var(--ink-3); }
+.bl-dim { color: var(--ink-3); }
+.bl-t td.bl-dim { color: var(--ink-3); }
+.bl-cancel td { opacity: .55; }
+
+.bl-yes::before, .bl-no::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; box-sizing: border-box; }
+.bl-yes { color: var(--ink); }
+.bl-yes::before { background: var(--ink-2); }
+.bl-no::before { border: 1.2px solid var(--ink-3); }
+.bl-bad { display: inline-block; max-width: 24ch; white-space: normal; line-height: 1.45; color: var(--over); }
+.bl-owe { margin-right: 4px; color: var(--over); }
+.bl-prob td:first-child { box-shadow: inset 2px 0 0 var(--over); }
+
+.bl-btns { display: flex; align-items: center; gap: 3px; min-height: 20px; }
+.bl-t td.n .bl-btns { justify-content: flex-end; }
+/* 收录、核对、价钱三列的小按钮放不下就折到下一行，表格在面板里尽量不用左右滚 */
+.bl-t:not(.bl-ot) tr.bl-r td:nth-child(n+5) .bl-btns { flex-wrap: wrap; row-gap: 3px; }
+.bl-mini { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--fill); font-size: 11.5px; color: var(--ink-2); white-space: nowrap; transition: color .12s, background .12s; }
+.bl-mini:hover { background: var(--fill-2); color: var(--ink); }
+.bl-mini:disabled { opacity: .5; cursor: default; }
+.bl-acts { text-align: right; }
+.bl-rowacts { display: inline-flex; gap: 3px; margin-left: 4px; opacity: 0; transition: opacity .12s; }
+.bl-r:hover .bl-rowacts, .bl-rowacts:focus-within, .bl-r:has(+ .bl-edit) .bl-rowacts { opacity: 1; }
+@media (hover: none) { .bl-rowacts { opacity: 1; } }
+.bl-acts .bl-mini { margin-left: 3px; }
+.bl-bought td:first-child .bl-media span { font-weight: 500; }
+
+/* 表单：加一条在表格上面，改一条在那一行下面 */
+.bl-addbox { margin: 0 0 18px; padding: 14px 16px 16px; border-radius: 12px; background: var(--fill); }
+.bl-form { max-width: 1080px; }
+.bl-fh { margin: 6px 0 12px; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.bl-fh span { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; }
+.bl-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 11.5px; color: var(--ink-3); }
+.bl-f.wide { grid-column: span 2; }
+.bl-f input, .bl-f select, .bl-f textarea { width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background-color: var(--raise); color: var(--ink); font: 13px var(--sans); }
+.bl-f textarea { height: auto; padding: 7px 10px; line-height: 1.5; resize: vertical; }
+.bl-f input:focus, .bl-f select:focus, .bl-f textarea:focus { outline: 1.5px solid var(--ink-3); outline-offset: 0; }
+.bl-f input::placeholder, .bl-f textarea::placeholder { color: var(--ink-4); }
+.bl-f input.from-offer::placeholder { color: var(--ink-3); }
+.bl-ferr { margin-top: 10px; font-size: 12.5px; color: var(--over); }
+.bl-fbtns { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bl-fnote { font-size: 11.5px; color: var(--ink-3); }
+
+@media (max-width: 640px) {
+  .bl-f.wide { grid-column: 1 / -1; }
+  .bl-bar select { max-width: 100%; }
+}
+
+/* 免费外链（backlinks-free.js）：总表一个域名一行，免费平台一个平台一行 */
+.fl-t td:nth-child(2) { width: 52px; }
+.fl-t td:nth-child(3) { width: 82px; }
+.fl-t td.fl-pages { min-width: 240px; max-width: 520px; white-space: normal; }
+.fl-t td:last-child { width: 110px; }
+.fl-tag { display: inline-flex; align-items: center; height: 18px; margin-left: 4px; padding: 0 6px; border-radius: 5px; background: var(--fill); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+button.fl-tag:hover { background: var(--fill-2); color: var(--ink); }
+.fl-tag.bad { background: none; box-shadow: inset 0 0 0 1px var(--over); color: var(--over); }
+.fl-spam td:first-child { box-shadow: inset 2px 0 0 var(--over); }
+.fl-spam .bl-media span, .fl-spam .fl-pg { color: var(--ink-3); }
+.fl-kind { padding: 0; font-size: 13px; color: var(--ink); text-align: left; white-space: nowrap; border-bottom: 1px dashed transparent; }
+.fl-kind.guessed { color: var(--ink-2); }
+.fl-kind:hover { border-bottom-color: var(--ink-4); color: var(--ink); }
+.fl-kindsel { height: 26px; padding: 0 6px; border: 0; border-radius: 6px; background: var(--raise); color: var(--ink); font: 12.5px var(--sans); }
+a.fl-pg { color: var(--ink); line-height: 1.45; overflow-wrap: anywhere; }
+a.fl-pg:hover { text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.fl-pages .bl-s { white-space: normal; overflow-wrap: anywhere; }
+.fl-more { margin-top: 4px; font-size: 12px; }
+.fl-more summary { width: fit-content; color: var(--ink-3); cursor: pointer; list-style: none; }
+.fl-more summary::-webkit-details-marker { display: none; }
+.fl-more summary::before { content: "▸"; display: inline-block; width: 12px; transition: transform .12s; }
+.fl-more[open] summary::before { transform: rotate(90deg); }
+.fl-more summary:hover { color: var(--ink); }
+.fl-more ul { margin: 4px 0 0; padding-left: 12px; list-style: none; }
+.fl-more li { margin: 3px 0; line-height: 1.45; }
+.fl-ct td.fl-wrap { min-width: 90px; max-width: 220px; white-space: normal; line-height: 1.5; }
+.fl-ct td.fl-note { max-width: 320px; font-size: 12px; color: var(--ink-2); }

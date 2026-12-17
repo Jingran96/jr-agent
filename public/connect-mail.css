@@ -1,0 +1,32 @@
+/* 接数据页的“客服邮件”卡片（public/connect-mail.js），沿用 connect.css 的行、表单、结果框 */
+.cm-box { flex-wrap: wrap; }
+.cm-box .cn-site-main b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cm-box .cn-site-main b .cn-chip { font-weight: 400; }
+.cm-res { flex-basis: 100%; min-width: 0; }
+.cm-res .cn-result { margin-top: 2px; }
+.cm-res .cn-result small { color: var(--ink-3); font-size: 12px; }
+.cm-lines { margin: 4px 0 0; padding-left: 18px; }
+.cm-lines li { margin: 1px 0; }
+
+.cm-form { margin-top: 4px; }
+.cm-form > .st-row + .st-hint { margin-top: 8px; }
+.cm-title { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
+.cm-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cm-pick {
+  font: 12.5px/1 var(--sans); height: 28px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  color: var(--ink-2); background: var(--fill); border: 1px solid var(--line);
+}
+.cm-pick:hover { color: var(--ink); border-color: var(--ink-4); }
+.cm-pick.on { color: var(--ink); background: var(--fill-2); border-color: var(--ink-3); }
+.cm-pick:disabled { opacity: .55; cursor: default; }
+.cm-hosts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: -4px 0 12px; font-size: 13px; color: var(--ink-2); }
+.cm-radio { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.cm-adv { margin-top: 0; }
+.cm-adv[open] summary { margin-bottom: 10px; }
+.cm-server { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(70px, .6fr) minmax(170px, 1.4fr); gap: 0 12px; }
+
+@media (max-width: 640px) {
+  .cm-box .cn-site-main { flex: 1 1 100%; }
+  .cm-server { grid-template-columns: 1fr 1fr; }
+  .cm-server .st-f:first-child { grid-column: 1 / -1; }
+}

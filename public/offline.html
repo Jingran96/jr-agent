@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jr-agent 没在运行</title>
+<link rel="icon" href="icons/favicon-32.png">
+<style>
+  :root { color-scheme: light dark; --bg: #f6f4ef; --fg: #1f1d1b; --mute: #6b665e; --card: #fff; --line: #e4e0d8; --accent: #c98a2e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1f1d1b; --fg: #f0ede7; --mute: #a39d93; --card: #282623; --line: #3a3733; --accent: #f2b661; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 15px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 520px; padding: 32px 20px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: var(--mute); margin: 0 0 16px; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .btn { display: inline-block; text-decoration: none; border-radius: 999px; padding: 8px 18px; background: var(--accent); color: #1f1d1b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>jr-agent 没在运行</h1>
+  <p>jr-agent 的数据都在你自己电脑上，要先把本机的服务开起来。在终端里运行：</p>
+  <pre>jot open</pre>
+  <p>没装 jot 命令的话，进 jr-agent 所在的文件夹运行 <code>npm start</code>。开好以后点下面的按钮。</p>
+  <a class="btn" href="/">再试一次</a>
+</main>
+</body>
+</html>

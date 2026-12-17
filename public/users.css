@@ -1,0 +1,113 @@
+/* 用户页（#/users/<站>）：上面一行换站、换时间，一句话说今天和昨天，下面两张表二选一：注册用户、付款记录。
+   结果只有三种颜色，到处一样：成功 / 付了 绿（--ts-good），付款失败 红（--over），没付 琥珀（--now），都带字，不只靠颜色。
+   剩余积分和金额用大一点的数字；其余（来源、生成、渠道）是次要的灰。窄屏收掉次要的列，一行折成两行。 */
+
+.us-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 6px; }
+.us-top .grow, .us-bar .grow { flex: 1; }
+.us-top .ts-site { font-size: 24px; }
+.us-lede { flex: none; margin: 0 0 22px; padding: 0; font-variant-numeric: tabular-nums; }
+.us-lede:empty { min-height: 24px; }
+.us-ok { color: var(--ts-good) !important; }
+.us-bad { color: var(--over) !important; }
+.us-link { margin-left: 4px; color: inherit; text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.us-link:hover { color: var(--ink); }
+
+.us-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--line); }
+.us-tabs a { display: inline-flex; align-items: baseline; gap: 7px; margin-bottom: -1px; padding: 8px 0 11px; border-bottom: 2px solid transparent; font-size: 16px; color: var(--ink-3); text-decoration: none; }
+.us-tabs a:hover { color: var(--ink); }
+.us-tabs a.on { border-bottom-color: var(--ink); font-weight: 600; color: var(--ink); }
+.us-tabs em { font-size: 13px; font-style: normal; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.us-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 6px; min-height: 36px; }
+.us-fil { flex-wrap: wrap; }
+.us-fil button { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; font-size: 13px; }
+.us-fil small { font-size: 12px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.us-fil .paid small { color: var(--ts-good); }
+.us-fil .failed small { color: var(--over); }
+.us-fil .unpaid small, .us-fil .undone small { color: var(--now); }
+.us-body.busy { opacity: .55; transition: opacity .15s; }
+
+.us-r { display: grid; align-items: center; gap: 24px; padding: 7px 8px; }
+.us-r > * { min-width: 0; }
+.us-reg .us-r { grid-template-columns: 56px minmax(170px, 1.2fr) 76px minmax(190px, 1.1fr) 62px minmax(120px, .9fr); }
+.us-pays .us-r { grid-template-columns: 44px 148px minmax(170px, 1.3fr) minmax(120px, 1.1fr) 92px 60px; }
+.us-head { position: sticky; top: 0; z-index: 3; padding-block: 9px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 12px; color: var(--ink-3); }
+.us-head > span { display: block; font-size: 12px; color: var(--ink-3); }
+.us-dh { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 20px 8px 8px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 400; }
+.us-dh b { font-weight: 600; }
+.us-dh span { font-size: 12.5px; color: var(--ink-3); }
+.us-dh em { margin-left: auto; font-size: 12.5px; font-style: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.us-i { border-bottom: 1px solid var(--line); }
+.us-i .us-r { min-height: 52px; font-size: 13.5px; cursor: pointer; }
+.us-i .us-r:hover { background: var(--fill); }
+.us-i .us-r:focus-visible { outline: 2px solid var(--ink-3); outline-offset: -2px; }
+.us-i .us-r.is-paid { background: color-mix(in srgb, var(--ts-good) 8%, transparent); }
+.us-i .us-r.is-paid:hover { background: color-mix(in srgb, var(--ts-good) 13%, transparent); }
+.us-r time { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.us-who b, .us-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us-who b { font-weight: 500; color: var(--ink); }
+.us-who small { margin-top: 1px; font-size: 12px; color: var(--ink-3); }
+.us-num { text-align: right; font-variant-numeric: tabular-nums; }
+.us-i .us-cr, .us-i .us-amt { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.us-i .us-cr.zero { color: var(--over); }
+.us-i .us-cr.idle { color: var(--ink-3); }
+.us-who i { font-style: normal; color: var(--now); }
+.us-i .us-gen { font-size: 13px; color: var(--ink-2); }
+.us-gen i, .us-i .us-pay.none { font-style: normal; color: var(--ink-4); }
+.us-i .us-pay, .us-i .us-res { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.us-pay b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.us-pay small, .us-res small { margin-left: 7px; font-size: 12px; color: var(--ink-3); }
+.us-res small { margin-left: 0; }
+.us-prod { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.us-prov { font-size: 12.5px; color: var(--ink-3); }
+.us-i .od-src b, .us-i .od-src small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us-r .od-src b { font-weight: 400; color: var(--ink-2); }
+.us-r .od-src small { display: block; font-size: 12px; color: var(--ink-3); }
+.us-st { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 46px; height: 23px; padding: 0 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.us-st.sm { min-width: 0; height: 20px; padding: 0 8px; font-size: 11.5px; }
+.us-st.ok { background: color-mix(in srgb, var(--ts-good) 16%, transparent); color: var(--ts-good); }
+.us-st.bad { background: color-mix(in srgb, var(--over) 15%, transparent); color: var(--over); }
+.us-st.warn { background: color-mix(in srgb, var(--now) 15%, transparent); color: var(--now); }
+
+.us-d { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px 36px; margin: 2px 8px 14px 70px; padding: 14px 16px; border-radius: 10px; background: var(--fill); }
+.us-d h4 { margin: 0 0 8px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.us-tries { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.us-tries li { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; align-items: center; gap: 1px 10px; }
+.us-tries time { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.us-tp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us-tries code { grid-column: 2 / -1; font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-3); user-select: all; }
+.us-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 16px; margin: 0; font-size: 13px; }
+.us-facts dt { color: var(--ink-3); }
+.us-facts dd { min-width: 0; margin: 0; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.us-facts dd a { color: inherit; text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.us-facts .od-src b { display: inline-flex; align-items: center; }
+.us-facts .od-src small { margin-left: 6px; color: var(--ink-3); }
+.us-dim { margin: 0; font-size: 13px; color: var(--ink-3); }
+.us-none { padding: 34px 8px; line-height: 1.8; }
+.us-warn { margin: 12px 0 4px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--now) 10%, transparent); font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.us-warn code, .us-none code { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.us-warn a, .us-none a { text-decoration: underline; text-underline-offset: .2em; }
+.us-more { margin: 16px 0 0; }
+.us-foot { margin-top: 20px; }
+
+@media (max-width: 900px) {
+  .us-head { display: none; }
+  .us-r { row-gap: 5px; }
+  .us-reg .us-r { grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: 't who cr' '. pay gen'; }
+  .us-pays .us-r { grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: 't who amt' '. res prod'; }
+  .us-r time { grid-area: t; }
+  .us-who { grid-area: who; }
+  .us-cr { grid-area: cr; }
+  .us-cr::before { content: '积分 '; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+  .us-pay { grid-area: pay; }
+  .us-gen { grid-area: gen; }
+  .us-amt { grid-area: amt; }
+  .us-res { grid-area: res; }
+  .us-prod { grid-area: prod; text-align: right; }
+  .us-r .od-src, .us-prov { display: none; }
+  .us-facts .od-src { display: inline; }
+  .us-d { grid-template-columns: minmax(0, 1fr); margin-left: 8px; }
+  .us-bar .grow { display: none; }
+  .us-dh { flex-wrap: wrap; gap: 2px 8px; }
+  .us-dh b, .us-dh span { white-space: nowrap; }
+  .us-dh em { flex-basis: 100%; margin-left: 0; }
+}

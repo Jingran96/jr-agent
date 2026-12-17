@@ -1,0 +1,74 @@
+/* ---------- 站点总表（hub.js，#/site/<域名>）：一个站各处的页面收成一页，每块先露第一屏，下面折着 ---------- */
+.hub { max-width: 1180px; margin: 0 auto; }
+.hub-sub .pv-tags { margin-right: 2px; }
+.hub-nav { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }
+.hub-nav button { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--raise); font-size: 12.5px; color: var(--ink-2); transition: border-color .12s, color .12s; }
+.hub-nav button:hover { border-color: var(--ink-4); color: var(--ink); }
+.hub-sites a small { flex: none; margin-left: auto; font-size: 11.5px; color: var(--ink-3); }
+.hub-sites a[aria-current] { background: var(--fill); }
+
+.hub-sec { margin: 0 0 30px; scroll-margin-top: 128px; }
+.hub-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 2px 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.hub-sec:first-child .hub-sh { padding-top: 4px; border-top: 0; }
+.hub-sh h2 { font: 400 21px/1.3 var(--serif); letter-spacing: .04em; color: var(--ink); }
+.hub-sh h2 small { margin-left: 10px; font: 12.5px/1.4 var(--sans); letter-spacing: 0; color: var(--ink-3); }
+.hub-acts { display: inline-flex; align-items: baseline; gap: 16px; margin-left: auto; }
+.hub-acts .text-btn { display: inline-flex; align-items: center; }
+.hub-ext { width: 10px; height: 10px; margin-left: 3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+
+/* 嵌进来的那一页：iframe 总是整页高、里面不滚，外面这个框按收着 / 展开定高，多的裁掉 */
+.hub-box { position: relative; overflow: hidden; transition: height .28s var(--ease); }
+.hub-if { position: relative; z-index: 1; display: block; width: 100%; border: 0; background: transparent; color-scheme: normal; }
+.hub-wait { position: absolute; inset: 0 0 auto; display: grid; place-items: center; height: 100%; max-height: 420px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; color: var(--ink-3); }
+.hub-sec.clip .hub-box::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; z-index: 2; height: 48px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+.hub-fold { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 36px; margin-top: 4px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); font-size: 13px; color: var(--ink-2); transition: border-color .12s, color .12s; }
+.hub-fold:hover { border-color: var(--ink-4); color: var(--ink); }
+.hub-fold small { min-width: 0; overflow: hidden; font-size: 12px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.hub-fold .chev { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; transform: rotate(90deg); }
+.hub-sec.open .hub-fold { position: sticky; bottom: 12px; z-index: 3; width: fit-content; margin: 6px auto 0; box-shadow: var(--shadow); }
+
+/* 嵌着的那页开了抽屉、大图、详情弹窗：铺满窗口，外面先不滚 */
+.hub-if.hub-full { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100vh !important; }
+html.hub-lock { overflow: hidden; }
+.hub-none { margin-top: 0; }
+.hub-foot { margin: 12px 2px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-box { transition: none; }
+}
+
+/* ---------- 嵌在总表里的那一页（app.js 的 EMBED，<html data-embed="块名">） ---------- */
+html[data-embed] { overflow: hidden; }
+html[data-embed] body { display: block; min-height: 0; }
+html[data-embed] #view { max-width: none; padding: 0 2px 8px; }
+html[data-embed] .ts-top,
+html[data-embed] .gs-top,
+html[data-embed] .bg-top,
+html[data-embed] .ga-top { position: static; padding-top: 2px; }
+/* 总表顶上已经有站名、标题、隐藏人数、各块的入口，这里不重复 */
+html[data-embed] .sn,
+html[data-embed] .home-bg,
+html[data-embed] .mp,
+html[data-embed] #sys,
+html[data-embed] .drop,
+html[data-embed] .ts-home,
+html[data-embed] [data-tv-hide],
+html[data-embed] .ts-who > .ts-dd,
+html[data-embed] .gs-top > .gs-dd,
+html[data-embed] .bg-top > .gs-dd,
+html[data-embed] .ga-prop,
+html[data-embed] .gs-pj,
+html[data-embed] .gs-h,
+html[data-embed] .bg-h,
+html[data-embed] .ga-h,
+html[data-embed] .dm-h,
+html[data-embed] .ts-ctrl > a.ts-btn[href^="#/site/"],
+html[data-embed] .dm-pano,
+html[data-embed] .dm-works,
+html[data-embed] .wk .ts-ctrl > a.ts-btn,
+html[data-embed] .od-back,
+html[data-embed] .od .ph-title,
+html[data-embed] .pv > .ts-top { display: none !important; }
+/* 订单页标题藏了，剩下一句总数不用留标题那么高的位置 */
+html[data-embed] .od .page-head { min-height: 0; margin: 0 0 4px; align-items: center; }
+html[data-embed] .od .page-head .lede { margin: 0; }

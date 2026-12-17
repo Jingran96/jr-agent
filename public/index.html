@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="referrer" content="no-referrer">
+<title>jr-agent</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f1d1b'/%3E%3Cpath d='M12 6v20M20 6v20M6 12h20M6 20h20' stroke='%23f0ede7' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='14' y='14' width='4' height='4' rx='1' fill='%23f2b661'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1f1d1b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="jr-agent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="projects.css">
+<link rel="stylesheet" href="stickies.css">
+<link rel="stylesheet" href="gsc.css">
+<link rel="stylesheet" href="bing.css">
+<link rel="stylesheet" href="ga4.css">
+<link rel="stylesheet" href="data.css">
+<link rel="stylesheet" href="overview.css">
+<link rel="stylesheet" href="panorama.css">
+<link rel="stylesheet" href="hub.css">
+<link rel="stylesheet" href="focus.css">
+<link rel="stylesheet" href="audit.css">
+<link rel="stylesheet" href="works.css">
+<link rel="stylesheet" href="orders.css">
+<link rel="stylesheet" href="users.css">
+<link rel="stylesheet" href="mail.css">
+<link rel="stylesheet" href="backlinks.css">
+<link rel="stylesheet" href="styleguide.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="connect.css">
+<link rel="stylesheet" href="connect-mail.css">
+<link rel="stylesheet" href="guide.css">
+<!-- 展示模式要在页面画出来之前就盯着，放在 head 里 -->
+<script src="privacy.js"></script>
+</head>
+<body>
+<div class="home-bg" aria-hidden="true"></div>
+<aside class="sn" id="sideNav" aria-label="导航">
+  <div class="sn-top">
+    <a class="brand" href="#/" title="回到首页">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5v17M15 3.5v17M3.5 9h17M3.5 15h17"/><rect x="10.6" y="10.6" width="2.8" height="2.8" rx=".7"/></svg>
+      <span class="sn-l">jr-agent</span>
+    </a>
+    <button class="icon-btn" id="sideToggle" title="收起侧栏" aria-label="收起侧栏">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg>
+    </button>
+  </div>
+  <!-- 示例（src/demo.mjs）里才显示：告诉人这些都是编的，回自己的、关掉示例 -->
+  <div class="sn-demo" id="demoBar" hidden>
+    <b title="这是示例：站、任务、记录都是编的">示例</b>
+    <button type="button" class="sn-demo-guide" data-guide-start title="看引导：一步一步看每一页是干什么的" aria-label="看引导"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M6.4 6.4a1.7 1.7 0 0 1 3.3.5c0 1.1-1.7 1.4-1.7 2.5M8 11.3v.1"/></svg><span class="sn-l">看引导</span></button>
+    <p class="sn-l">这里的站、任务、记录都是编的，随便点、随便改，不会碰你自己的数据。关掉就没了，下次打开重新生成。</p>
+    <div class="sn-demo-act sn-l"><a class="btn small" id="demoBack" href="/">回到我的</a><button type="button" class="btn small" data-demo-stop>关掉示例</button></div>
+  </div>
+  <nav class="sn-nav" id="tabs">
+    <a class="sn-item" data-tab="home" href="#/" title="新建">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+      <span class="sn-l">新建</span>
+    </a>
+    <label class="sn-item sn-search" title="搜索手记和图片里的字（⌘K）">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+      <input id="search" type="search" placeholder="搜索" autocomplete="off" aria-label="搜索手记和图片里的字">
+      <kbd>⌘K</kbd>
+    </label>
+    <a class="sn-item" data-tab="chat" href="#/chat" title="问 Agent：让 AI 读你的记录来回答">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H7.2L4.5 13.3V11a2 2 0 0 1-2-2z"/><path d="M5.5 6.7h5"/></svg>
+      <span class="sn-l">对话</span><span class="count" id="chatBusy"></span>
+    </a>
+    <a class="sn-item" data-tab="day" href="#/day" title="今天">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+      <span class="sn-l">今天</span>
+    </a>
+    <a class="sn-item" data-tab="overview" href="#/overview" title="总览：所有站一张总表，注册、付费、访客、搜索、外链、客服、待办一眼看完，点一个站看它的总表">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6.2h11M6.3 6.2v7.3M2.5 9.9h11"/></svg>
+      <span class="sn-l">总览</span>
+    </a>
+    <a class="sn-item" data-tab="audit" href="#/audit" title="审查：每个站照一张清单逐项核对（能不能打开、法务页和邮箱、收录、统计、标题有没有乱改），没过的一键建任务">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11H4z"/><path d="m6 6.2 1 1 2-2.2M6 10.2h4"/></svg>
+      <span class="sn-l">审查</span>
+    </a>
+    <a class="sn-item" data-tab="projects" href="#/projects" title="项目：每个项目最近在做什么、下一步、多久没动">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V9M6.3 13.5V4.5M9.7 13.5V7M13 13.5V2.5"/></svg>
+      <span class="sn-l">项目</span>
+    </a>
+    <a class="sn-item" data-tab="traffic" href="#/traffic" title="流量：每个站点的访客（Plausible、GA4）和搜索（Google 的 GSC、Bing）">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h2.8l2-4.5 3.4 8.5 2-4h2.8"/></svg>
+      <span class="sn-l">流量</span>
+    </a>
+    <div class="sn-sub" data-sub="traffic" aria-label="流量的来源">
+      <a class="sn-subitem" data-src="plausible" href="#/traffic?src=plausible" title="访客：每个站点的访客、来源和页面（来自 Plausible）">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.4 2.3-3.7 4.5-3.7s3.9 1.3 4.5 3.7"/></svg>
+        <span class="sn-l">Plausible 访客</span>
+      </a>
+      <a class="sn-subitem" data-src="ga4" href="#/traffic?src=ga4" title="GA4：每个站点的活跃用户、会话、浏览、互动时长，单站照 GA4 首页排（来自 Google Analytics）">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 13.5v-3M8 13.5v-6.5M12.5 13.5v-11"/></svg>
+        <span class="sn-l">GA4 分析</span>
+      </a>
+      <a class="sn-subitem" data-src="gsc" href="#/traffic?src=gsc" title="搜索：每个站点在 Google 搜索的点击、展示、排名和查询词（来自 GSC）">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+        <span class="sn-l">GSC 搜索</span>
+      </a>
+      <a class="sn-subitem" data-src="bing" href="#/traffic?src=bing" title="Bing 搜索：每个站点在 Bing 的点击、展示、点击率和关键词（来自 Bing Webmaster Tools）">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v9l3.3 2 4-2.6V8.6L7.6 6.9"/><path d="m7.6 6.9.9 2.4"/></svg>
+        <span class="sn-l">Bing 搜索</span>
+      </a>
+    </div>
+    <a class="sn-item" data-tab="data" href="#/data" title="数据：每个站点的注册、使用量、付费和成功率">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 11.5 6 7.5l2.6 2.4 4.9-5.9"/><path d="M10.5 4h3v3"/></svg>
+      <span class="sn-l">数据</span>
+    </a>
+    <a class="sn-item" data-tab="works" href="#/works" title="作品：每个站点的用户最近生成了什么图、视频、3D 模型，带提示词">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2"/><circle cx="6" cy="6.5" r="1.2"/><path d="m3 12.2 3.3-3.3 2.4 2.4 1.6-1.6 3.2 3.1"/></svg>
+      <span class="sn-l">作品</span>
+    </a>
+    <a class="sn-item" data-tab="users" href="#/users" title="用户：一个站谁注册了、剩多少积分、付没付钱，每次付款成没成功；打开的是上次看的那个站">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.6" r="2.4"/><path d="M1.8 13c.4-2.5 2-3.9 4.2-3.9s3.8 1.4 4.2 3.9M10.4 3.4a2.3 2.3 0 0 1 0 4.4M11.8 9.6c1.4.5 2.2 1.7 2.4 3.4"/></svg>
+      <span class="sn-l">用户</span>
+    </a>
+    <a class="sn-item" data-tab="orders" href="#/orders" title="订单：各站最近付款成功的订单，谁买的、多少钱、新客还是老客（业务库直接读，也可以读飞书付款通知）">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-1.6-1-1.6 1-1.6-1-1.6 1-1.6-1z"/><path d="M6 6h4M6 8.6h4"/></svg>
+      <span class="sn-l">订单</span>
+    </a>
+    <a class="sn-item" data-tab="mail" href="#/mail" title="客服邮件：各站客服邮箱的来信（飞书、Zoho），哪些还没回">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="m2.6 4.4 5.4 4.2 5.4-4.2"/></svg>
+      <span class="sn-l">客服邮件</span><span class="count" id="mailCount"></span>
+    </a>
+    <a class="sn-item" data-tab="links" href="#/links" title="外链：付费外链（买来的、报价单）和免费外链（Semrush 导出的总表、能免费发的平台）">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4a2.6 2.6 0 0 0 3.7 0l2.4-2.4a2.6 2.6 0 0 0-3.7-3.7l-.9.9"/><path d="M9.4 6.6a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.9-.9"/></svg>
+      <span class="sn-l">外链</span>
+    </a>
+    <div class="sn-sub" data-sub="links" aria-label="外链分付费和免费">
+      <a class="sn-subitem" data-lk="paid" href="#/links" title="付费外链：买来的外链发在哪、花了多少、Google 收没收录、链接还在不在；卖家的报价单">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M9.7 6.3c-.3-.5-.9-.8-1.7-.8-.9 0-1.7.5-1.7 1.2 0 1.7 3.5.8 3.5 2.6 0 .7-.8 1.2-1.8 1.2-.9 0-1.5-.3-1.8-.9M8 4.4v1.1M8 10.5v1.1"/></svg>
+        <span class="sn-l">付费外链</span>
+      </a>
+      <a class="sn-subitem" data-lk="free" href="#/links/free" title="免费外链：Semrush 导出的外链总表（一个域名一行、AS、哪种外链），和能免费发外链的平台">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V7.5"/><path d="M8 9.5C8 6.8 6 5 3 5c0 2.8 2 4.5 5 4.5Z"/><path d="M8 8c0-2.6 1.9-4.5 5-4.5 0 2.9-2 4.5-5 4.5Z"/></svg>
+        <span class="sn-l">免费外链</span>
+      </a>
+    </div>
+    <a class="sn-item" data-tab="month" href="#/month" title="日历">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>
+      <span class="sn-l">日历</span>
+    </a>
+    <a class="sn-item" data-tab="todos" href="#/todos" title="待办">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m5.5 8 1.8 1.8 3.2-3.6"/></svg>
+      <span class="sn-l">待办</span><span class="count" id="todoCount"></span>
+    </a>
+    <a class="sn-item" data-tab="lessons" href="#/lessons" title="经验：做站学到的坑和打法，agent 接活时会带上">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a4 4 0 0 0-2.4 7.2c.5.4.9 1 .9 1.7v.1h3v-.1c0-.7.4-1.3.9-1.7A4 4 0 0 0 8 2.5z"/><path d="M6.5 13.5h3"/></svg>
+      <span class="sn-l">经验</span><span class="count" id="lessonCount"></span>
+    </a>
+    <a class="sn-item" data-tab="sop" href="#/sop" title="SOP">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 4.5 1 1 1.7-2M2.5 11l1 1 1.7-2M8 4.5h5.5M8 11h5.5"/></svg>
+      <span class="sn-l">SOP</span>
+    </a>
+    <a class="sn-item" data-tab="styles" href="#/styles" title="样式：界面上常见的样式都叫什么，跟 agent 提改版要求时用">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="2.25"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="2.25"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>
+      <span class="sn-l">样式</span>
+    </a>
+    <a class="sn-item" data-tab="archive" href="#/archive" title="归档">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="3" rx="1"/><path d="M3.5 6v6A1.5 1.5 0 0 0 5 13.5h6a1.5 1.5 0 0 0 1.5-1.5V6M6.5 9h3"/></svg>
+      <span class="sn-l">归档</span>
+    </a>
+    <a class="sn-item" data-tab="review" href="#/review" title="复盘">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5V5h-2.5"/></svg>
+      <span class="sn-l">复盘</span>
+    </a>
+    <a class="sn-item" data-tab="settings" href="#/settings" title="设置：称呼、项目、代码文件夹、用哪家 AI、侧栏显示哪些页、添加到桌面">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M12.4 3.6l-1.2 1.2M4.8 11.2l-1.2 1.2"/></svg>
+      <span class="sn-l">设置</span><span class="count" id="setupDot"></span>
+    </a>
+  </nav>
+  <div class="sn-recent" id="sideRecent"></div>
+  <div class="sn-foot">
+    <span class="avatar" id="sideAvatar" aria-hidden="true"></span>
+    <span class="sn-l sn-who" id="sideWho"></span>
+    <button class="icon-btn" id="privacyBtn" data-pv-toggle aria-pressed="false" aria-label="展示模式：站名、域名、金额换成星号" title="展示模式：把站名、域名、站点图标、金额换成星号，给朋友看时打开">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 8S4.2 3.8 8 3.8 14.2 8 14.2 8 11.8 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="2"/><path class="pv-slash" d="m2.8 2.8 10.4 10.4"/></svg>
+    </button>
+    <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path class="fill" d="M8 2.5a5.5 5.5 0 0 1 0 11z"/></svg>
+    </button>
+  </div>
+</aside>
+<main id="view"></main>
+<aside class="mp" id="mailPane" aria-hidden="true" aria-label="客服邮件"></aside>
+<div class="sys" id="sys" role="status" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="drop" id="drop"><div>松开就记下</div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="board.js"></script>
+<script src="traffic-site.js"></script>
+<script src="gsc-site.js"></script>
+<script src="bing-site.js"></script>
+<script src="ga4-site.js"></script>
+<script src="data-site.js"></script>
+<script src="panorama.js"></script>
+<script src="hub.js"></script>
+<script src="overview.js"></script>
+<script src="focus.js"></script>
+<script src="audit.js"></script>
+<script src="works3d.js"></script>
+<script src="works.js"></script>
+<script src="orders.js"></script>
+<script src="pj-act.js"></script>
+<script src="users.js"></script>
+<script src="mail.js"></script>
+<script src="backlinks.js"></script>
+  <script src="backlinks-free.js"></script>
+<script src="stickies.js"></script>
+<script src="styleguide.js"></script>
+<script src="settings.js"></script>
+<script src="connect.js"></script>
+<script src="connect-mail.js"></script>
+<script src="connect-db.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

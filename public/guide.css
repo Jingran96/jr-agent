@@ -1,0 +1,68 @@
+/* 示例引导（guide.js）：侧栏里圈出一项，旁边一张小卡片。只在示例里有 */
+.gd-ring {
+  position: fixed;
+  z-index: 60;
+  border-radius: 11px;
+  box-shadow: 0 0 0 2px var(--now), 0 0 0 7px color-mix(in srgb, var(--now) 18%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.gd-ring.on { opacity: 1; animation: gdPulse 2.4s ease-in-out infinite; }
+.gd-ring.ready { transition: opacity .2s, left .3s var(--ease), top .3s var(--ease), width .3s var(--ease), height .3s var(--ease); }
+@keyframes gdPulse {
+  50% { box-shadow: 0 0 0 2px var(--now), 0 0 0 11px color-mix(in srgb, var(--now) 6%, transparent); }
+}
+
+.gd-card {
+  position: fixed;
+  z-index: 61;
+  width: min(330px, calc(100vw - 80px));
+  padding: 14px 16px 12px;
+  border: 1px solid color-mix(in srgb, var(--now) 38%, var(--line));
+  border-radius: 14px;
+  background: var(--pop);
+  box-shadow: var(--shadow), 0 22px 56px -18px rgba(0, 0, 0, .65);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .2s, transform .2s var(--ease);
+}
+:root[data-theme="light"] .gd-card { box-shadow: var(--shadow), 0 22px 56px -20px rgba(44, 38, 24, .32); }
+.gd-card.on { opacity: 1; transform: none; }
+.gd-card.ready { transition: opacity .2s, transform .2s var(--ease), left .3s var(--ease), top .3s var(--ease); }
+.gd-card:focus { outline: 0; }
+.gd-n { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.gd-t { margin: 3px 0 6px; font-size: 15.5px; font-weight: 500; line-height: 1.45; }
+.gd-p { font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.gd-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.gd-act .text-btn { color: var(--ink-3); }
+.gd-act .text-btn:hover { color: var(--ink); }
+.gd-pair { display: flex; gap: 8px; }
+/* 手机上最后一步的两个按钮一行放不下：占满一行，上一步挪到下面 */
+@media (max-width: 480px) {
+  .gd-pair { order: -1; flex: 1 1 100%; }
+  .gd-pair .btn { flex: 1; }
+}
+
+/* 小三角：贴在对着圈的那一边 */
+.gd-arrow {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: solid color-mix(in srgb, var(--now) 38%, var(--line));
+  border-width: 0 0 1px 1px;
+  background: var(--pop);
+}
+.gd-card[data-at="left"] .gd-arrow { top: var(--gd-a); left: -6px; transform: translateY(-50%) rotate(45deg); }
+.gd-card[data-at="top"] .gd-arrow { top: -6px; left: var(--gd-a); transform: translateX(-50%) rotate(135deg); }
+.gd-card[data-at="bottom"] .gd-arrow { bottom: -6px; left: var(--gd-a); transform: translateX(-50%) rotate(-45deg); }
+.gd-card[data-at="none"] .gd-arrow { display: none; }
+
+/* 侧栏“示例”那块右上角的“看引导”；收成图标时只留一个问号 */
+.sn-demo-guide { float: right; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 2px; border-radius: 6px; font-size: 12px; color: var(--ink-2); transition: color .12s; }
+.sn-demo-guide:hover { color: var(--ink); }
+.sn-demo-guide svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-side="rail"] .sn-demo-guide { float: none; display: grid; place-items: center; width: 28px; height: 24px; margin: 3px auto 0; padding: 0; border-radius: 8px; }
+:root[data-side="rail"] .sn-demo-guide:hover { background: var(--fill); }
+:root[data-side="rail"] .sn-demo-guide svg { width: 15px; height: 15px; }

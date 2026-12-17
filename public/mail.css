@@ -1,0 +1,277 @@
+/* 客服邮件页：照飞书邮箱排三栏，左边邮箱、中间会话、右边读信。三栏占满页头下面的高度，各自滚动。
+   颜色照全站的规矩：待回复的数是 --now（在等你），同步出错是 --over，其余靠中性色和字重。
+   窄屏只留一栏：邮箱变成一排可横滑的小块，点开会话就只看信，左上角回列表。 */
+
+:root[data-page="mail"] #view { max-width: 1760px; padding-bottom: 0; }
+.ml-head { margin-bottom: 18px; }
+.ml-acts { display: flex; gap: 8px; align-self: center; margin-left: auto; }
+
+.ml {
+  display: grid;
+  grid-template-columns: 232px minmax(300px, 400px) minmax(0, 1fr);
+  height: max(540px, calc(100dvh - 150px));
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--raise);
+  overflow: hidden;
+}
+.ml > * { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- 左：邮箱 ---------- */
+.ml-boxes { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; border-right: 1px solid var(--line); background: var(--bg); }
+.ml-box { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 9px; color: var(--ink-2); text-decoration: none; transition: background .12s; }
+.ml-box:hover { background: var(--fill); }
+.ml-box.on { background: var(--fill-2); color: var(--ink); }
+.ml-box.dim { opacity: .55; }
+.ml-box .tv-ic { width: 20px; height: 20px; border-radius: 5px; vertical-align: 0; }
+.ml-ic-all { background: none; color: var(--ink-3); }
+.ml-ic-all svg, .ml-blank svg, .ml-search svg { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
+.ml-ic-all svg { width: 16px; height: 16px; }
+.ml-all { margin-bottom: 6px; }
+.ml-bn { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.3; }
+.ml-bn b { overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.ml-bn small { overflow: hidden; font-size: 11.5px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.ml-n { flex: none; min-width: 20px; padding: 1px 6px; border-radius: 10px; background: color-mix(in srgb, var(--now) 16%, transparent); color: var(--now); font-size: 11.5px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.ml-berr { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--over); color: var(--bg); font: 700 11px/1 var(--sans); font-style: normal; }
+
+/* ---------- 中：会话 ---------- */
+.ml-list { display: flex; flex-direction: column; border-right: 1px solid var(--line); overflow: hidden; }
+.ml-tabs { display: flex; gap: 2px; flex: none; padding: 10px 12px 0; border-bottom: 1px solid var(--line); }
+.ml-tabs a { position: relative; padding: 8px 8px 10px; font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; transition: color .12s; }
+.ml-tabs a:hover { color: var(--ink); }
+.ml-tabs a.on { color: var(--ink); font-weight: 500; }
+.ml-tabs a.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ink); }
+.ml-tabs b { font-weight: 500; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ml-tabs a.on b { color: var(--ink-2); }
+.ml-search { display: flex; align-items: center; gap: 8px; flex: none; margin: 10px 12px 0; padding: 0 10px; height: 32px; border-radius: 9px; background: var(--fill); color: var(--ink-3); }
+.ml-search svg { flex: none; width: 14px; height: 14px; }
+.ml-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; outline: none; }
+.ml-search:focus-within { box-shadow: 0 0 0 1px var(--ink-4); }
+.ml-cats { display: flex; flex-wrap: wrap; gap: 6px; flex: none; padding: 10px 12px 2px; }
+.ml-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 12px; border: 1px solid var(--line); font-size: 12px; color: var(--ink-2); text-decoration: none; transition: background .12s, border-color .12s; }
+.ml-chip:hover { background: var(--fill); }
+.ml-chip.on { border-color: var(--ink-3); background: var(--fill-2); color: var(--ink); }
+.ml-chip b { font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ml-rows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 24px; }
+.ml-row { display: block; position: relative; padding: 11px 16px 11px 20px; border-bottom: 1px solid var(--line); color: var(--ink-2); text-decoration: none; transition: background .12s; }
+.ml-row:hover { background: var(--fill); }
+.ml-row.on { background: var(--fill-2); }
+.ml-row.unread::before { content: ""; position: absolute; left: 8px; top: 18px; width: 6px; height: 6px; border-radius: 50%; background: var(--now); }
+.ml-r1 { display: flex; align-items: baseline; gap: 6px; }
+.ml-from { flex: 1; min-width: 0; overflow: hidden; font-size: 13.5px; font-weight: 500; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.ml-row.unread .ml-from { font-weight: 600; }
+.ml-cnt { flex: none; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ml-r1 time { flex: none; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ml-subj { margin-top: 2px; overflow: hidden; font-size: 13px; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.ml-re { margin-right: 4px; color: var(--ink-3); }
+.ml-snip { display: -webkit-box; margin-top: 2px; overflow: hidden; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+.ml-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
+.ml-flags:empty { display: none; }
+.ml-more, .ml-none { padding: 18px 20px; font-size: 12.5px; color: var(--ink-3); text-align: center; }
+.ml-none { padding-top: 48px; }
+
+/* 标签：分类、邮箱、状态。分类全是中性色，退款和删号字重一点（这两种要尽快办） */
+.ml-tag, .ml-bx, .ml-st { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 5px; font-size: 11.5px; line-height: 1; white-space: nowrap; }
+.ml-tag { background: var(--fill-2); color: var(--ink-2); }
+.ml-tag.ml-c-refund, .ml-tag.ml-c-delete { color: var(--ink); font-weight: 600; }
+.ml-chip.ml-c-refund, .ml-chip.ml-c-delete { font-weight: 500; }
+.ml-tag.ml-c-promo, .ml-tag.ml-c-other { background: var(--fill); color: var(--ink-3); }
+.ml-bx { max-width: 100%; overflow: hidden; border: 1px solid var(--line); color: var(--ink-3); text-overflow: ellipsis; }
+.ml-st { color: var(--ink-3); background: var(--fill); }
+.ml-s-pending { background: color-mix(in srgb, var(--now) 15%, transparent); color: var(--now); }
+.ml-s-spam, .ml-s-risk { background: color-mix(in srgb, var(--over) 13%, transparent); color: var(--over); }
+.ml-att { font-size: 11.5px; color: var(--ink-3); }
+
+/* ---------- 右：读信 ---------- */
+.ml-read { background: var(--raise); }
+.ml-blank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; padding: 32px; color: var(--ink-3); text-align: center; }
+.ml-blank svg { width: 36px; height: 36px; color: var(--ink-4); }
+.ml-blank span { font: 400 17px var(--serif); color: var(--ink-2); }
+.ml-blank small { max-width: 36ch; font-size: 12.5px; line-height: 1.6; }
+.ml-rh { position: sticky; top: 0; z-index: 1; padding: 18px 28px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--raise) 92%, transparent); backdrop-filter: blur(12px); }
+.ml-rh h2 { font: 400 21px/1.4 var(--serif); color: var(--ink); word-break: break-word; }
+.ml-back { display: none; }
+.ml-back svg { stroke-linecap: round; stroke-linejoin: round; }
+.ml-rtags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ml-racts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ml-msgs { display: flex; flex-direction: column; gap: 14px; padding: 18px 28px 64px; }
+.ml-msg { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.ml-msg.out { background: var(--fill); }
+.ml-mh { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 12px; padding: 14px 18px 0; }
+.ml-av { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fill-2); color: var(--ink-2); font: 600 13px/1 var(--sans); }
+.ml-av.out { background: var(--ink); color: var(--bg); }
+.ml-mw { flex: 1 1 160px; min-width: 0; }
+.ml-mw > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13.5px; color: var(--ink); }
+.ml-mw b { font-weight: 500; }
+.ml-addr { font-size: 12px; color: var(--ink-3); word-break: break-all; }
+.ml-mw small { display: block; margin-top: 2px; overflow: hidden; font-size: 12px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.ml-mh time { flex: none; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+/* 读信栏窄（窗口不宽时三栏挤在一起）：翻译按钮和日期放不下就换到下一行靠右，不压住发件人 */
+.ml-mside { flex: none; display: flex; align-items: center; gap: 10px; margin: -4px 0 0 auto; }
+/* 翻译来信：信头右边、日期左边一个带图标的普通小按钮；翻好了正文上面一行小字。不加颜色 */
+.ml-trgo { gap: 6px; padding: 0 11px 0 9px; color: var(--ink-2); }
+.ml-trgo:hover { color: var(--ink); }
+.ml-trgo svg { width: 14px; height: 14px; }
+.ml-trgo[aria-busy="true"] { cursor: progress; color: var(--ink-3); }
+.ml-trn { margin-bottom: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-3); white-space: normal; }
+.ml-trn.err { color: var(--over); }
+.ml-trs { margin-bottom: 10px; font-weight: 500; white-space: normal; }
+.ml-body { padding: 12px 18px 16px 62px; font-size: 14px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ml-q { margin: -6px 18px 14px 62px; }
+.ml-q summary { width: fit-content; font-size: 12px; color: var(--ink-3); cursor: pointer; list-style: none; }
+.ml-q summary::before { content: "···  "; letter-spacing: .1em; }
+.ml-q summary:hover { color: var(--ink-2); }
+.ml-q .ml-body { margin-top: 8px; padding: 0 0 0 12px; border-left: 2px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.ml-note { margin: -6px 18px 14px 62px; font-size: 12px; color: var(--ink-3); }
+.ml-atts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px 62px; }
+.ml-atts .file-chip { height: 34px; cursor: default; }
+/* 长会话前面收起来的信：一行发件人加一句开头，点开看全文 */
+.ml-fold > summary { list-style: none; cursor: pointer; padding-bottom: 12px; }
+.ml-fold > summary::-webkit-details-marker { display: none; }
+.ml-fold > summary .ml-mw small { display: none; }
+.ml-fsnip { padding: 2px 18px 0 62px; overflow: hidden; font-size: 13px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.ml-fold[open] .ml-fsnip { display: none; }
+.ml-fold[open] > summary { padding-bottom: 0; }
+.ml-fold[open] > summary .ml-mw small { display: block; }
+
+/* ---------- 回信：信下面一个框，自己写或让 Agent 起草；发之前先确认 ---------- */
+.ml-msgs:has(+ .ml-compose) { padding-bottom: 8px; }
+.ml-compose { margin: 6px 28px 64px; padding: 14px 18px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.ml-compose:focus-within { border-color: var(--ink-4); }
+.ml-ch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--ink-2); }
+.ml-ch b { font-weight: 500; color: var(--ink); }
+.ml-ch span { overflow-wrap: anywhere; }
+.ml-ch small { flex-basis: 100%; overflow: hidden; font-size: 12px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.ml-compose textarea { display: block; width: 100%; min-height: 112px; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: 14px/1.75 var(--sans); resize: none; outline: 0; }
+.ml-compose textarea::placeholder { color: var(--ink-3); }
+.ml-compose.busy textarea { color: var(--ink-3); }
+.ml-cbar { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ml-cbar input { flex: 1; min-width: 0; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--fill); color: var(--ink); font: 12.5px var(--sans); }
+.ml-cbar input:focus { outline: 0; border-color: var(--ink-3); }
+.ml-cbar input::placeholder { color: var(--ink-3); }
+.ml-cbar .btn { flex: none; }
+.ml-cnote { margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+.ml-cnote a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.ml-cnote .text-btn { font-size: 12px; }
+.ml-cerr { margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: var(--over); }
+.ml-cf { margin-top: 12px; padding: 14px 16px; border-radius: 10px; background: var(--fill); }
+.ml-cf > b { font: 400 16px var(--serif); color: var(--ink); }
+.ml-cf dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 10px 0 0; font-size: 12.5px; }
+.ml-cf dt { color: var(--ink-3); }
+.ml-cf dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.ml-cf-body { max-height: 320px; margin-top: 10px; padding: 10px 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ml-cf-tip { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
+.ml-cf-acts { display: flex; gap: 8px; margin-top: 10px; }
+
+/* ---------- 对话里的回信卡片（Agent 写的 ```mail-reply，见 mail.js 的 mrCard） ---------- */
+.md .mr { margin-top: 1em; padding: 12px 16px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.md .mr:focus-within { border-color: var(--ink-4); }
+.mr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; color: var(--ink-2); }
+.mr-head b { font-weight: 500; color: var(--ink); }
+.mr-to { display: contents; }
+.mr-to > span { overflow-wrap: anywhere; }
+.mr-to > small { flex-basis: 100%; overflow: hidden; font-size: 12px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.mr-text { display: block; width: 100%; min-height: 120px; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: 14px/1.7 var(--sans); resize: none; outline: 0; }
+.mr.sent .mr-text { color: var(--ink-2); }
+.mr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.mr-bar > span:first-child { flex: 1; min-width: 160px; font-size: 12px; color: var(--ink-3); }
+.mr-bar .btn { flex: none; text-decoration: none; }
+.mr-ok { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2) !important; }
+.mr .ml-cerr { margin-top: 8px; }
+.mr .ml-cf { margin-top: 10px; }
+
+/* 回答下面的“要现在回复吗？”：一个会话一个按钮，点了让 Agent 列客户信息、写回信卡片 */
+.mq { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.mq-q { margin-bottom: 8px; font-size: 13.5px; color: var(--ink); }
+.mq-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.mq-btn { display: inline-flex; align-items: flex-start; gap: 8px; max-width: 100%; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); font-size: 13px; line-height: 1.5; color: var(--ink-2); text-align: left; transition: color .12s, border-color .12s; }
+.mq-btn svg { flex: none; margin-top: 4px; color: var(--ink-3); }
+.mq-btn b { font-weight: 500; color: var(--ink); }
+.mq-t { min-width: 0; }
+.mq-btn small { display: block; max-width: 36ch; overflow: hidden; font-size: 12px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.mq-btn:hover:not(:disabled) { border-color: var(--ink-3); color: var(--ink); }
+.mq-btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- 对话页右边的读信栏（mail.js 的 mpOpen）：宽屏给 body 加一列，和对话并排；窄了盖在对话上面 ---------- */
+:root { --mp-w: clamp(420px, 36vw, 620px); }
+:root[data-mp] body { grid-template-columns: var(--side) minmax(0, 1fr) var(--mp-w); }
+.mp { display: none; }
+.mp.on {
+  display: block;
+  grid-column: 3;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--line);
+  background: var(--raise);
+}
+.mp .ml-rh { display: block; min-height: 56px; padding: 16px 84px 12px 22px; }
+.mp .ml-rh h2 { font-size: 19px; }
+.mp-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 2px; }
+.mp .ml-blank { height: auto; padding-top: 24vh; }
+.mp .ml-msgs { padding-left: 22px; padding-right: 22px; }
+.mp .ml-mh { padding: 12px 16px 0; }
+.mp .ml-body, .mp .ml-fsnip { padding-left: 16px; padding-right: 16px; }
+.mp .ml-q, .mp .ml-note { margin-left: 16px; margin-right: 16px; }
+.mp .ml-atts { padding-left: 16px; padding-right: 16px; }
+.mp .ml-compose { margin-left: 22px; margin-right: 22px; }
+.md a.cite.mp-on { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--ink-3); }
+@media (max-width: 1180px) {
+  :root[data-mp] body { grid-template-columns: var(--side) minmax(0, 1fr); }
+  .mp.on { position: fixed; right: 0; bottom: 0; z-index: 25; width: min(560px, 100%); height: auto; border-left: 0; box-shadow: var(--lift); }
+}
+@media (max-width: 560px) {
+  .mp .ml-rh { padding: 12px 80px 10px 16px; }
+  .mp .ml-msgs { padding-left: 12px; padding-right: 12px; }
+  .mp .ml-compose { margin-left: 12px; margin-right: 12px; }
+}
+
+/* ---------- 窄一点：邮箱栏收窄 ---------- */
+@media (max-width: 1240px) {
+  .ml { grid-template-columns: 196px minmax(280px, 340px) minmax(0, 1fr); }
+  .ml-body, .ml-fsnip { padding-left: 18px; }
+  .ml-q, .ml-note { margin-left: 18px; }
+  .ml-atts { padding-left: 18px; }
+  .ml-rh, .ml-msgs { padding-left: 20px; padding-right: 20px; }
+  .ml-compose { margin-left: 20px; margin-right: 20px; }
+}
+
+/* ---------- 窄屏：只留一栏 ---------- */
+@media (max-width: 860px) {
+  .ml { display: flex; flex-direction: column; height: auto; min-height: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+  .ml > * { overflow: visible; }
+  .ml-boxes { flex-direction: row; gap: 6px; margin: 0 -16px; padding: 0 16px 10px; overflow-x: auto; border: 0; background: none; scrollbar-width: none; }
+  .ml-box { flex: none; min-height: 36px; border: 1px solid var(--line); }
+  .ml-bn small { display: none; }
+  .ml-all { margin-bottom: 0; }
+  .ml-list { border: 1px solid var(--line); border-radius: 12px; background: var(--raise); overflow: hidden; }
+  .ml-tabs { overflow-x: auto; scrollbar-width: none; }
+  .ml-rows { overflow: visible; }
+  .ml-read { display: none; }
+  .ml.reading .ml-boxes, .ml.reading .ml-list { display: none; }
+  .ml.reading .ml-read { display: block; margin: 0 -16px; background: none; }
+  .ml-back { display: grid; grid-row: 1; margin: -2px 0 0 -8px; }
+  .ml-rh { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; padding: 6px 16px 12px; background: color-mix(in srgb, var(--bg) 92%, transparent); }
+  .ml-rh h2 { grid-column: 2; font-size: 19px; }
+  .ml-rtags, .ml-racts { grid-column: 2; }
+  .ml-msgs { padding: 14px 16px 64px; }
+  .ml-mh { padding: 12px 14px 0; }
+  .ml-body, .ml-fsnip { padding: 10px 14px 14px; }
+  .ml-q, .ml-note { margin: -4px 14px 12px; }
+  .ml-atts { padding: 0 14px 14px; }
+  .ml-mh { flex-wrap: wrap; row-gap: 2px; }
+  .ml-mw { flex: 1 1 0; }
+  .ml-mside { order: 3; flex-basis: 100%; justify-content: space-between; margin-top: 2px; padding-left: 44px; }
+  .ml-mh time { font-size: 11.5px; }
+  .ml-trgo { order: 2; }
+  .ml-compose { margin: 4px 16px 64px; padding: 12px 14px 10px; }
+  .ml-cbar { flex-wrap: wrap; }
+  .ml-cbar input { flex-basis: 100%; height: 34px; font-size: 16px; }
+  .ml-cbar .btn { flex: 1; height: 34px; }
+  .ml-compose textarea, .mr-text { font-size: 16px; }
+  .mr-bar .btn { flex: 1; height: 34px; }
+}

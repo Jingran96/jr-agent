@@ -1,0 +1,8 @@
+# 个人数据：随手记原文、图片、设置（里面可能有 API key），都只在本机，不进仓库
+data/
+.DS_Store
+node_modules/
+*.app/
+*.zip
+.env
+.env.*

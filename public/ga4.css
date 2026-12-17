@@ -1,0 +1,138 @@
+/* GA4：总览沿用 GSC 的卡片和表格（gsc.css）；单站“首页”照 GA4 网页的首页排：白卡片、主卡片上一排指标、
+   蓝色实线是这一段、虚线是上一段，右边过去 30 分钟，下面一张张表（行下面一道细条是占比）。颜色沿用 GSC 那四个（已经校验过色盲区分） */
+
+/* 每项指标的颜色：总览能勾的四项各一个；单站主卡片只画一项，统一用蓝 */
+.gs-activeUsers, .gs-newUsers, .gs-eventCount, .gs-new { --mc: var(--gs-clicks); }
+.gs-sessions, .gs-returning { --mc: var(--gs-ctr); }
+.gs-screenPageViews { --mc: var(--gs-impressions); }
+.gs-engagement { --mc: var(--gs-position); }
+.ga-other { --mc: var(--ink-3); }
+.ga { --ga-acc: var(--gs-clicks); --ts-acc: var(--gs-clicks); }
+
+/* ---------- 单站：首页 ---------- */
+.ga { max-width: 1180px; margin: 0 auto; padding-bottom: 32px; transition: opacity .15s; }
+.ga.loading .ga-card { opacity: .6; }
+.ga-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 10px 0 6px; }
+.ga-prop { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ga-crumb { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.ga-crumb a { color: var(--ink-3); }
+.ga-crumb a:hover { color: var(--ink); }
+.ga-crumb .chev { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.ga-crumb span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ga-top .gs-pj { align-self: center; margin-top: 18px; }
+.ga-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-left: auto; }
+.ga-link { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; color: var(--ga-acc); white-space: nowrap; }
+.ga-link:hover { background: var(--fill); }
+.ga-link .gs-ic { width: 15px; height: 15px; }
+.ga-h { margin: 16px 0 14px; font: 500 24px/1.2 var(--sans); letter-spacing: .01em; }
+.ga-h2 { margin: 30px 0 14px; font: 500 18px/1.3 var(--sans); }
+.ga-warn { margin: -4px 0 14px; padding: 9px 14px; border-radius: 8px; background: color-mix(in srgb, var(--now) 12%, transparent); font-size: 13px; color: var(--ink-2); }
+.ga-warn[hidden] { display: none; }
+.ga-warn b { color: var(--ink); font-weight: 600; }
+
+/* 卡片：三列，主卡片和国家卡片占两列 */
+.ga-row1, .ga-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ga-card { display: flex; flex-direction: column; min-width: 0; padding: 18px 20px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); transition: opacity .15s; }
+.ga-main, .ga-wide { grid-column: span 2; }
+.ga-ct { margin: 0 0 12px; font: 500 14px/1.4 var(--sans); color: var(--ink); text-decoration: underline dashed var(--ink-4); text-underline-offset: .3em; cursor: help; }
+.ga-cb { flex: 1; min-width: 0; }
+.ga-foot { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; }
+.ga-go { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 4px 6px 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--ga-acc); white-space: nowrap; }
+.ga-go:hover { background: var(--fill); }
+.ga-go .gs-ic { width: 15px; height: 15px; }
+.ga-rdd .ts-menu { top: auto; bottom: calc(100% + 4px); left: 0; right: auto; min-width: 150px; }
+.ga-rbtn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 6px 0 8px; border-radius: 6px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.ga-rbtn:hover { background: var(--fill); color: var(--ink); }
+.ga-rbtn .gs-ic { width: 14px; height: 14px; }
+
+/* 主卡片：一排指标，选中的上面一道蓝 */
+.ga-tabsw { display: flex; align-items: stretch; gap: 2px; margin: -18px -8px 8px; }
+.ga-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ga-tabs::-webkit-scrollbar { display: none; }
+.ga-tab { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 0 0 auto; min-width: 150px; max-width: 230px; padding: 18px 14px 12px; scroll-snap-align: start; text-align: left; color: var(--ink-2); }
+.ga-tab::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: 3px; border-radius: 0 0 3px 3px; background: transparent; }
+.ga-tab:hover { background: var(--fill); }
+.ga-tab.on::before { background: var(--ga-acc); }
+.ga-tab.on .ga-tl { color: var(--ga-acc); }
+.ga-tl { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ga-tab > b { font: 400 26px/1.25 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ga-tab .dv-d { font-size: 11.5px; }
+.ga-arr { flex: none; width: 30px; display: grid; place-items: center; color: var(--ink-2); border-radius: 8px; }
+.ga-arr[hidden] { display: none; }
+.ga-arr:hover:not(:disabled) { background: var(--fill); color: var(--ink); }
+.ga-arr:disabled { color: var(--ink-4); }
+.ga-arr .chev { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.ga-newk { color: var(--ink-3); }
+/* GA4 的图：这一段实线，上一段虚线，还在处理的那段点线 */
+.ga .gs-l.gs-prev { stroke-width: 1.6; stroke-dasharray: 6 5; opacity: .7; }
+.ga .gs-l.gs-dash { stroke-dasharray: 1 5; stroke-width: 2.6; }
+.ga .gs-prev-ic { border-top: 2px dashed var(--ga-acc); opacity: .8; }
+.ga .gs-dash-ic { border-top: 3px dotted var(--ga-acc); }
+.ga-main .gs-l, .ga-main .gs-dot, .ga-main .gs-sw { --mc: var(--ga-acc); }
+
+/* 过去 30 分钟 */
+.ga-rtn { display: block; margin: -2px 0 14px; font: 400 34px/1.1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ga-rts { margin-bottom: 6px; font-size: 12px; color: var(--ink-3); }
+.ga-bars { display: flex; align-items: flex-end; gap: 2px; height: 64px; margin-bottom: 18px; border-bottom: 1px dashed var(--line); }
+.ga-bars i { flex: 1; height: max(var(--h), 0%); min-height: 0; border-radius: 2px 2px 0 0; background: var(--ga-acc); }
+.ga-bars i:not(.on) { height: 0; }
+.ga-rtu { font-size: 12px; color: var(--ink-3); }
+
+/* 表：名字、数、比上一段；名字下面一道细条是占这一段总数的多少 */
+.ga-th { display: grid; grid-template-columns: minmax(0, 1fr) auto 70px; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+.ga-th span:nth-child(n + 2) { text-align: right; }
+.ga-th.nocmp, .ga-rt .ga-th { grid-template-columns: minmax(0, 1fr) auto; }
+.ga-tr { display: grid; grid-template-columns: minmax(0, 1fr) auto 70px; align-items: center; gap: 12px; padding: 7px 0 5px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ga-rows.nocmp .ga-tr, .ga-rt .ga-tr { grid-template-columns: minmax(0, 1fr) auto; }
+.ga-tk { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ga-tn { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.ga-tn small { margin-left: 6px; font-size: 11.5px; color: var(--ink-3); }
+.ga-flag { margin-right: 6px; }
+.ga-share { display: block; height: 2px; border-radius: 1px; background: var(--ga-acc); }
+.ga-tr > b { font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ga-tc { text-align: right; font-size: 11.5px; white-space: nowrap; }
+.ga-tc .dv-d { font-size: 11.5px; }
+.ga-none { padding: 36px 0; font-size: 13px; color: var(--ink-3); text-align: center; }
+.ga-more { margin-top: 6px; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; color: var(--ga-acc); }
+.ga-more:hover { background: var(--fill); }
+
+/* 国家：左边地图，右边表 */
+.ga-mapw { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.ga-map .ts-map { padding-top: 0; }
+
+/* 设备：环形图 + 旁边写名字和占比 */
+.ga-ring { position: relative; width: min(190px, 70%); margin: 4px auto 18px; }
+.ga-ring svg { display: block; width: 100%; height: auto; }
+.ga-ring circle { fill: none; stroke: var(--mc); stroke-width: 16; }
+.ga-rc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.ga-rc b { font: 500 22px/1.1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ga-rc span { font-size: 11.5px; color: var(--ink-3); }
+.ga-rl { display: flex; flex-direction: column; gap: 6px; }
+.ga-rli { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 60px; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.ga-rli .gs-sw { width: 10px; height: 10px; border-radius: 3px; }
+.ga-rli b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ga-rli em { font-style: normal; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 新用户与回访用户 */
+.ga-nrc .gs-plotwrap { grid-template-rows: 200px auto; }
+.ga-nrl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
+.ga-nrl span { display: inline-flex; align-items: center; gap: 6px; }
+.ga-nrl .gs-sw { width: 10px; height: 10px; border-radius: 50%; }
+.ga-nrl b { margin-left: 2px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ga-nrl small { flex-basis: 100%; font-size: 11.5px; color: var(--ink-3); }
+.ga-note { margin-top: 22px; }
+
+@media (max-width: 1100px) {
+  .ga-row1, .ga-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ga-main, .ga-wide { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .ga-row1, .ga-grid { grid-template-columns: minmax(0, 1fr); }
+  .ga-mapw { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ga-acts { margin-left: 0; }
+  .ga-card { padding: 16px 14px 8px; }
+  .ga-tabsw { margin: -16px -4px 8px; }
+  .ga-tab { min-width: 132px; padding: 16px 10px 10px; }
+  .ga-tab > b { font-size: 22px; }
+  .ga-nrc .gs-plotwrap { grid-template-rows: 170px auto; }
+}

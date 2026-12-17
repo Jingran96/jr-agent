@@ -1,0 +1,52 @@
+/* 设置页（public/settings.js）。卡片、输入框沿用全站的颜色变量 */
+#tabs [hidden] { display: none !important; }
+
+.st { max-width: 760px; padding-bottom: 80px; }
+.st-card { background: var(--raise); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.st-card h2 { font: 500 16px/1.4 var(--sans); color: var(--ink); margin-bottom: 10px; }
+.st-sub { font-size: 13.5px; line-height: 1.7; color: var(--ink-2); margin: 6px 0 12px; }
+.st-sub b { color: var(--ink); font-weight: 500; }
+.st-hint { font-size: 12.5px; line-height: 1.7; color: var(--ink-3); margin-top: -4px; }
+.st-hint b { color: var(--over); font-weight: 500; }
+.st code, .st-hint code { font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--fill); padding: 2px 5px; border-radius: 5px; }
+
+.st-f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); margin-bottom: 14px; }
+.st-f input, .st-f textarea {
+  font: 14px/1.5 var(--sans); color: var(--ink); background: var(--fill); border: 1px solid var(--line);
+  border-radius: 9px; padding: 8px 11px; outline: none; width: 100%; box-sizing: border-box; resize: vertical;
+}
+.st-f input:focus, .st-f textarea:focus { border-color: var(--ink-3); background: var(--fill-2); }
+.st-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); margin: 4px 16px 4px 0; cursor: pointer; }
+
+.st-ais { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.st-ai { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; cursor: pointer; background: var(--fill); }
+.st-ai.on { border-color: var(--now); background: var(--fill-2); }
+.st-ai input { margin-top: 3px; accent-color: var(--now); }
+.st-ai b { font-weight: 500; color: var(--ink); margin-right: 6px; }
+.st-ai small { display: block; font-size: 12px; line-height: 1.6; color: var(--ink-3); margin-top: 3px; }
+.st-ok, .st-no { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.st-ok { color: #2f9e62; background: rgba(47, 158, 98, .12); }
+.st-no { color: var(--ink-3); background: var(--fill-2); }
+
+.st-openai { border-top: 1px solid var(--line); padding-top: 14px; margin-bottom: 8px; }
+.st-openai[hidden] { display: none; }
+.st-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.st-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.st-row [hidden] { display: none; }
+.st-test { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+
+.st-always { display: flex; flex-wrap: wrap; margin-bottom: 8px; }
+.st-mods { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 12px; overflow: hidden; }
+.st-mod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.st-mod:first-child { border-top: 0; }
+.st-mod-n { min-width: 64px; color: var(--ink); }
+.st-mod details { flex-basis: 100%; font-size: 12.5px; color: var(--ink-2); }
+.st-mod summary { cursor: pointer; color: var(--ink-3); }
+.st-mod ul { margin: 6px 0 2px; padding-left: 18px; line-height: 1.7; }
+.st-mod li b { font-weight: 500; color: var(--ink); }
+
+.st-save { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 14px 0; background: linear-gradient(transparent, var(--bg) 35%); }
+
+@media (max-width: 640px) {
+  .st-card { padding: 16px; }
+}

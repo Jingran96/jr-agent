@@ -1,0 +1,275 @@
+/* 搜索数据（GSC）：流量页的来源开关、GSC 总览卡片、单站的“效果”报告（照 GSC 网页：四块指标、折线、查询数/网页/国家表） */
+
+:root {
+  --gs-clicks: #8ab4f8;
+  --gs-impressions: #b39ddb;
+  --gs-ctr: #4db6ac;
+  --gs-position: #f6ad6b;
+  --gs-on-ink: #15130f;
+}
+:root[data-theme="light"] {
+  --gs-clicks: #4285f4;
+  --gs-impressions: #5e35b1;
+  --gs-ctr: #00897b;
+  --gs-position: #e8710a;
+  --gs-on-ink: #ffffff;
+}
+/* 每项指标一个颜色：元素带上 gs-<指标> 类，下面的规则就用 var(--mc)。数据页的指标在 data.css 里照这样加 */
+.gs-clicks { --mc: var(--gs-clicks); }
+.gs-impressions { --mc: var(--gs-impressions); }
+.gs-ctr { --mc: var(--gs-ctr); }
+.gs-position { --mc: var(--gs-position); }
+
+/* 流量页标题右边的来源开关 */
+.tv-srcsw { align-self: center; margin-left: 4px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; }
+.tv-srcsw button { height: 26px; padding: 0 10px; font-size: 12.5px; }
+/* 四个来源在手机上放不下：标题和开关分两行，开关能横着滑 */
+@media (max-width: 560px) {
+  .ph-title:has(.tv-srcsw) { flex-wrap: wrap; row-gap: 8px; }
+  .tv-srcsw { display: flex; max-width: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
+  .tv-srcsw::-webkit-scrollbar { display: none; }
+  .tv-srcsw button { flex: none; padding: 0 8px; }
+}
+
+.gs-ov .gs-miss { margin-top: 18px; }
+
+/* 总览：勾选看哪些指标，选中的填上那项的颜色（和单站报告的四块一样） */
+.gs-mchk { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.gs-mc { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border: 1px solid var(--line); border-radius: 7px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; transition: background .12s, color .12s, border-color .12s; }
+.gs-mc:hover { border-color: var(--ink-4); color: var(--ink); }
+.gs-mc .gs-cb { width: 14px; height: 14px; }
+.gs-mc .gs-cb .gs-ic { width: 11px; height: 11px; stroke-width: 2.4; }
+.gs-mc.on { border-color: transparent; background: var(--mc); color: var(--mc-ink, var(--gs-on-ink)); }
+.gs-mc.on .gs-cb { border-color: var(--mc-ink, var(--gs-on-ink)); background: var(--mc-ink, var(--gs-on-ink)); }
+.gs-mc.on .gs-ic { stroke: var(--mc); }
+.gs-mc:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
+
+/* 卡片和表格的小图：每项一个颜色 */
+.gs-sp .dv-plot path { stroke: var(--mc); }
+.gs-sp .dv-plot path.area { fill: color-mix(in srgb, var(--mc) 16%, transparent); stroke: none; }
+.gs-sp .dv-hit b { background: var(--mc); }
+/* 总览卡片的小图带刻度：一项左边一条，两项左右各一条（像 GSC），字是灰的，颜色小横条标是哪一项 */
+.gs-spax { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; column-gap: 6px; }
+.gs-spax.two { grid-template-columns: auto minmax(0, 1fr) auto; }
+.gs-sp .dv-plot path.grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+.gs-sax { position: relative; font-size: 10.5px; line-height: 1; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-saz { display: block; height: 0; overflow: hidden; visibility: hidden; }
+.gs-saz .gs-sw, .gs-sax span .gs-sw { display: inline-block; width: 7px; height: 2px; vertical-align: middle; }
+.gs-sax.l .gs-sw { margin-right: 3px; }
+.gs-sax.r .gs-sw { margin-left: 3px; }
+.gs-sax > span:not(.gs-saz) { position: absolute; transform: translateY(-50%); }
+.gs-sax.l > span:not(.gs-saz) { right: 0; }
+.gs-sax.r > span:not(.gs-saz) { left: 0; }
+html.tv-hide .gs-sax.cnt { visibility: hidden; }
+
+/* 卡片上勾了几项：并排几列 */
+.gs-cnums { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px 12px; margin-top: auto; }
+.gs-cn { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gs-cl { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.gs-cn > b { font: 600 17px/1.2 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-cn .dv-d { overflow: hidden; text-overflow: ellipsis; }
+
+/* 表格：列数跟着勾选走（窄屏照旧按 3 列、2 列折） */
+@media (min-width: 1101px) {
+  .gs-ov .dv-row { grid-template-columns: minmax(150px, 1.25fr) repeat(var(--gs-n, 5), minmax(0, 1fr)); }
+}
+.gs-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 单站报告 ---------- */
+.gs { max-width: 1180px; margin: 0 auto; padding-bottom: 32px; }
+.gs-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 10px 0 14px; }
+.gs-dd { position: relative; }
+.gs-dd .ts-menu { left: 0; right: auto; min-width: 240px; }
+.gs-prop { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--raise); font-size: 14px; color: var(--ink); }
+.gs-prop:hover { border-color: var(--ink-4); }
+.gs-prop b { font-weight: 600; }
+.gs-h { margin: 0; font: 400 26px/1.2 var(--serif); letter-spacing: .03em; }
+.gs-pj { font-size: 13px; color: var(--ink-3); }
+.gs-pj a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.gs-acts { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.gs-tbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; color: var(--gs-clicks); }
+.gs-tbtn:hover { background: var(--fill); }
+.gs-tbtn:disabled { opacity: .5; }
+
+/* 时间段、搜索类型、过滤条件 */
+.gs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.gs-ranges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.gs-ranges button, .gs-pill, .gs-chip { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.gs-ranges button:hover, button.gs-pill:hover { border-color: var(--ink-4); color: var(--ink); }
+.gs-ranges button.on { border-color: transparent; background: color-mix(in srgb, var(--gs-clicks) 18%, transparent); color: var(--ink); font-weight: 600; }
+.gs-ranges button.on .gs-ic { width: 15px; height: 15px; margin-left: -3px; }
+.gs-ranges [data-gs-more] .gs-ic:last-child { margin-right: -4px; }
+.gs-type { color: var(--ink-3); }
+.gs-chips { display: contents; }
+.gs-chip { gap: 0; padding: 0 4px 0 12px; border-color: transparent; background: var(--fill-2); color: var(--ink); }
+.gs-chip > button:first-child { max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-chip-x { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 4px; border-radius: 50%; color: var(--ink-3); }
+.gs-chip-x:hover { background: var(--fill-2); color: var(--ink); }
+.gs-chip-x .gs-ic { width: 13px; height: 13px; }
+.gs-add { border-style: dashed; }
+.gs-upd { margin-left: auto; font-size: 12.5px; color: var(--ink-3); }
+
+.gs-panel { border: 1px solid var(--line); border-radius: 12px; background: var(--raise); box-shadow: var(--shadow); }
+.gs-main { overflow: hidden; }
+.gs-tabp { margin-top: 18px; }
+.gs-wait { padding: 48px 20px; font-size: 13.5px; color: var(--ink-3); text-align: center; }
+
+/* 四块指标：选中的整块填上那项的颜色，和 GSC 一样 */
+.gs-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.gs-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 118px; padding: 16px 20px 14px; border-right: 1px solid var(--line); color: var(--ink-2); text-align: left; transition: background .15s, color .15s; }
+.gs-tile:last-child { border-right: 0; }
+.gs-tile:hover { background: var(--fill); }
+.gs-tile:focus-visible { outline: 2px solid var(--gs-clicks); outline-offset: -3px; }
+.gs-tl { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.gs-cb { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 3px; }
+.gs-cb .gs-ic { width: 13px; height: 13px; stroke-width: 2.2; }
+.gs-tile > b { font: 400 30px/1.15 var(--sans); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gs-td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12px; }
+.gs-td .dv-d { color: inherit; }
+.gs-tp { opacity: .75; }
+.gs-tile.on { color: var(--mc-ink, var(--gs-on-ink)); }
+.gs-tile.on > b { color: var(--mc-ink, var(--gs-on-ink)); }
+.gs-tile.on .gs-cb { border-color: var(--mc-ink, var(--gs-on-ink)); background: var(--mc-ink, var(--gs-on-ink)); }
+.gs-tile.on { background: var(--mc); }
+.gs-tile.on .gs-cb .gs-ic { stroke: var(--mc); }
+
+/* 折线：左边是第一项的刻度，右边是第二项的，选了三项以上就不画刻度 */
+.gs-chart { padding: 14px 18px 12px; }
+.gs-ch { display: flex; align-items: baseline; gap: 12px; min-height: 18px; margin-bottom: 8px; font-size: 12px; color: var(--ink-3); }
+.gs-axt { white-space: nowrap; }
+.gs-axt.r { margin-left: auto; }
+.gs-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 auto; }
+.gs-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.gs-dash-ic, .gs-prev-ic { display: inline-block; width: 18px; border-top: 2px dashed var(--ink-3); }
+.gs-prev-ic { border-top-style: solid; opacity: .4; }
+.gs-plotwrap { display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: 240px auto; column-gap: 8px; }
+.gs-plotwrap.two { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+.gs-plotwrap.noax { grid-template-columns: minmax(0, 1fr); }
+.gs-ax { position: relative; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.gs-ax span { position: absolute; transform: translateY(-50%); white-space: nowrap; }
+.gs-ax-l span { right: 0; }
+.gs-ax-r span { left: 0; }
+.gs-plot { position: relative; min-width: 0; }
+.gs-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gs-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gs-l { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.gs-l.gs-dash { stroke-dasharray: 5 4; }
+.gs-l.gs-prev { stroke-width: 1.6; stroke-dasharray: 2 3; opacity: .45; }
+.gs-l { stroke: var(--mc); }
+.gs-dot, .gs-sw { background: var(--mc); }
+.gs-area { fill: color-mix(in srgb, var(--mc) 14%, transparent); stroke: none; }
+.gs-hit { position: absolute; inset: 0; cursor: crosshair; }
+.gs-hover { position: absolute; inset: 0; pointer-events: none; }
+.gs-hover[hidden], .gs-tip[hidden], .gs-dot[hidden] { display: none; }
+.gs-vl { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid var(--ink-4); }
+.gs-dot { position: absolute; left: var(--x); width: 9px; height: 9px; border: 2px solid var(--raise); border-radius: 50%; transform: translate(-50%, -50%); }
+.gs-tip { position: absolute; top: 6px; z-index: 5; min-width: 180px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--pop); box-shadow: var(--shadow), 0 12px 30px -12px rgba(0, 0, 0, .45); font-size: 12.5px; pointer-events: none; }
+.gs-tt { margin-bottom: 6px; font-weight: 600; color: var(--ink); }
+.gs-tt em { margin-left: 8px; font-style: normal; font-weight: 400; color: var(--ink-3); }
+.gs-tt2 { margin: 8px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 400; color: var(--ink-3); }
+.gs-tr { display: flex; align-items: center; gap: 8px; padding: 2px 0; color: var(--ink-2); }
+.gs-tr b { margin-left: auto; padding-left: 16px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gs-trp { opacity: .7; }
+.gs-sw { width: 10px; height: 3px; border-radius: 2px; }
+.gs-xl { position: relative; grid-column: 2; height: 34px; margin-top: 6px; font-size: 11.5px; color: var(--ink-3); }
+.gs-plotwrap.noax .gs-xl { grid-column: 1; }
+.gs-xl span { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gs-xl span[hidden] { display: none; }
+.gs-xl span.l { align-items: flex-start; transform: none; }
+.gs-xl span.r { align-items: flex-end; transform: translateX(-100%); }
+.gs-xl b { font-weight: 400; }
+.gs-xl small { font-size: 11px; color: var(--ink-4); }
+
+/* 下面的表：查询数 / 网页 / 国家 / 设备 / 日期 */
+.gs-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.gs-tabs button { flex: none; height: 46px; padding: 0 14px; border-bottom: 3px solid transparent; font-size: 13.5px; font-weight: 500; color: var(--ink-3); letter-spacing: .02em; }
+.gs-tabs button:hover { color: var(--ink); }
+.gs-tabs button.on { border-bottom-color: var(--gs-clicks); color: var(--gs-clicks); }
+.gs-tbar { display: flex; justify-content: flex-end; padding: 8px 14px 0; }
+.gs-tbar:empty { display: none; }
+.gs-tsearch { display: flex; align-items: center; gap: 8px; width: min(320px, 100%); height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink-3); }
+.gs-tsearch:focus-within { border-color: var(--ink-4); }
+.gs-tsearch input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--ink); outline: none; }
+.gs-tbody { overflow-x: auto; }
+.gs-t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.gs-t th { height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 500; color: var(--ink-3); text-align: right; white-space: nowrap; }
+.gs-t th.gs-k { text-align: left; }
+.gs-t th button { display: inline-flex; align-items: center; gap: 4px; color: inherit; font: inherit; }
+.gs-t th.on { color: var(--ink); }
+.gs-t th button:hover { color: var(--ink); }
+.gs-arr .gs-sort { width: 14px; height: 14px; }
+.gs-arr.up .gs-sort { transform: rotate(180deg); }
+.gs-t td { height: 46px; padding: 6px 16px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-t tbody tr:last-child td { border-bottom: 0; }
+.gs-t td.gs-k { max-width: 0; width: 55%; text-align: left; color: var(--ink); }
+.gs-t td.gs-k > span:not(.gs-flag) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.gs-t td.gs-k.gs-url { white-space: nowrap; }
+.gs-t td.gs-k.gs-url > span:not(.gs-flag) { display: inline-block; max-width: calc(100% - 28px); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
+.gs-ext { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 4px; border-radius: 6px; color: var(--ink-3); vertical-align: middle; opacity: 0; }
+.gs-t tr:hover .gs-ext, .gs-ext:focus-visible { opacity: 1; }
+.gs-ext:hover { background: var(--fill-2); color: var(--ink); }
+.gs-ext .gs-ic { width: 14px; height: 14px; }
+.gs-flag { margin-right: 8px; }
+.gs-t tbody tr[data-gs-key] { cursor: pointer; }
+.gs-t tbody tr[data-gs-key]:hover td { background: var(--fill); }
+.gs-t td b { font-weight: 400; color: var(--ink-2); }
+.gs-t td.gs-clicks b { color: var(--gs-clicks); }
+.gs-t td.gs-impressions b { color: var(--gs-impressions); }
+.gs-t td.gs-ctr b { color: var(--gs-ctr); }
+.gs-t td.gs-position b { color: var(--gs-position); }
+.gs-t th.gs-clicks.on { color: var(--gs-clicks); }
+.gs-t th.gs-impressions.on { color: var(--gs-impressions); }
+.gs-t th.gs-ctr.on { color: var(--gs-ctr); }
+.gs-t th.gs-position.on { color: var(--gs-position); }
+.gs-t.cmp td small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-3); }
+.gs-t.cmp td small .dv-d { font-size: inherit; }
+.gs-pg { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 22px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+.gs-pg:empty { display: none; }
+.gs-pg select { margin-left: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); font: inherit; color: var(--ink); }
+.gs-pgb { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--ink-2); }
+.gs-pgb:hover:not(:disabled) { background: var(--fill-2); color: var(--ink); }
+.gs-pgb:disabled { color: var(--ink-4); }
+.gs-foot { margin-top: 18px; }
+
+/* 弹窗：日期范围、过滤条件 */
+.gs-mbox { width: min(460px, 100%); }
+.gs-mtabs { display: flex; gap: 4px; margin: -4px 0 12px; border-bottom: 1px solid var(--line); }
+.gs-mtabs button { height: 38px; padding: 0 14px; border-bottom: 3px solid transparent; font-size: 13.5px; color: var(--ink-3); }
+.gs-mtabs button.on { border-bottom-color: var(--gs-clicks); color: var(--gs-clicks); }
+.gs-mp { display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.gs-mp[hidden] { display: none; }
+.gs-radio { display: flex; align-items: center; gap: 12px; padding: 7px 4px; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.gs-radio input { width: 16px; height: 16px; margin: 0; accent-color: var(--gs-clicks); }
+.gs-dates { display: flex; align-items: flex-end; gap: 10px; margin: 6px 0 4px 32px; }
+.gs-dates label, .gs-fform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); }
+.gs-dates input, .gs-fform select, .gs-fform input { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--raise); font: inherit; font-size: 13.5px; color: var(--ink); color-scheme: inherit; }
+.gs-dates span { padding-bottom: 8px; color: var(--ink-3); }
+.gs-fform { gap: 12px; }
+.gs-fv input { width: 100%; }
+.gs-mnote { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
+.gs-mf { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.gs-apply { height: 34px; padding: 0 18px; border-radius: 8px; background: var(--gs-clicks); font-size: 13.5px; font-weight: 600; color: var(--gs-on-ink); }
+.gs-apply:hover { filter: brightness(1.06); }
+
+@media (max-width: 900px) {
+  .gs-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gs-tile:nth-child(2) { border-right: 0; }
+  .gs-tile:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+  .gs-upd { margin-left: 0; width: 100%; }
+}
+@media (max-width: 560px) {
+  .gs-tile { min-height: 96px; padding: 12px 14px; }
+  .gs-tile > b { font-size: 24px; }
+  .gs-plotwrap { grid-template-rows: 190px auto; }
+  .gs-leg { display: none; }
+  .gs-plotwrap, .gs-plotwrap.two { grid-template-columns: 40px minmax(0, 1fr); }
+  .gs-plotwrap.two { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .gs-acts { margin-left: 0; }
+  .gs-t td.gs-k { width: auto; }
+}
+
+/* 窄屏：搜索框占一整行，隐藏人数和指标勾选另起一行横着排，别挤成一竖条 */
+@media (max-width: 760px) {
+  .tv-left:has(.gs-mchk) { flex-wrap: wrap; row-gap: 10px; }
+  .tv-left:has(.gs-mchk) .tv-search { flex: 1 1 100%; }
+}

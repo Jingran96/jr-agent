@@ -1,0 +1,189 @@
+/* ---------- 站点全景（panorama.js，#/site/<域名>）：图 ----------
+   卡片、原数、要留意、页面体检的老样式在 data.css 的 .pv- 那一段，这里是图：这一周的小柱、访客流向、AI 那条链、搜索并排、外链进度。
+   来源分三种颜色：AI 对话绿、搜索引擎蓝、直接访问粉（两两色弱也分得清，按色板校验过），其余来源是灰的。
+   不用琥珀和红：这两个在 jr-agent 里专指“今天”和“出错”；外链“已收录”用涨跌那个绿，是状态不是来源。 */
+
+.pv {
+  --pv-ai: #0aac23;
+  --pv-search: #338ced;
+  --pv-direct: #e24d8b;
+  --pv-other: #8e8a81;
+  --pv-rest: #5f5b55;
+  --pv-unknown: #5f5b55;
+}
+:root[data-theme="light"] .pv {
+  --pv-ai: #008a17;
+  --pv-search: #257de0;
+  --pv-direct: #ee7fac;
+  --pv-other: #a29e96;
+  --pv-rest: #cbc8c0;
+  --pv-unknown: #cbc8c0;
+}
+.pv .k-ai { --k: var(--pv-ai); }
+.pv .k-search { --k: var(--pv-search); }
+.pv .k-direct { --k: var(--pv-direct); }
+.pv .k-other { --k: var(--pv-other); }
+.pv .k-rest { --k: var(--pv-rest); }
+.pv .k-unknown { --k: var(--pv-unknown); }
+.pv i.pv-sw { display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 7px; border-radius: 2.5px; background: var(--k); vertical-align: 0; }
+.pv rect.pv-sw { fill: var(--k); }
+html.tv-hide .pv .cnt { visibility: hidden; }
+.pv-dim { color: var(--ink-3); }
+
+/* 停在图上出来的小框 */
+.pv-tip { position: fixed; top: 0; left: 0; z-index: 50; display: flex; flex-direction: column; gap: 1px; max-width: 320px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--pop); box-shadow: var(--shadow); font-size: 12px; line-height: 1.55; color: var(--ink-2); font-variant-numeric: tabular-nums; pointer-events: none; }
+.pv-tip[hidden] { display: none; }
+.pv-tip b { font-weight: 600; color: var(--ink); }
+
+/* ---------- 这一周：六格 ---------- */
+.pv-ph { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 2px 10px; }
+.pv-ph h3 { margin: 0; font: 600 15px/1.4 var(--sans); color: var(--ink); }
+.pv-ph span { font-size: 12px; color: var(--ink-3); }
+.pv-tiles { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 10px; }
+.pv-k { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 13px 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); box-shadow: var(--shadow); color: inherit; transition: border-color .12s; }
+a.pv-k:hover { border-color: var(--ink-4); }
+.pv-kl { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.pv-kl small { font-size: 11px; color: var(--ink-4); }
+.pv-kv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.pv-kv > b { font: 400 25px/1.15 var(--sans); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pv-kv .dv-d { font-size: 12px; }
+.pv-spw { display: block; }
+.pv-spw.two { width: 100%; max-width: 140px; }
+.pv-sp { display: block; width: 100%; height: 34px; margin-top: 6px; overflow: visible; }
+.pv-sp-hit { fill: transparent; }
+.pv-sp-b { fill: var(--fill-2); transition: fill .1s; }
+.pv-sp-b.cur { fill: var(--ink-3); }
+.pv-sp g:hover .pv-sp-b { fill: var(--ink); }
+.pv-spx { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.pv-spx i { font-style: normal; }
+.pv-ks { margin-top: 2px; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+.pv-ks i { margin: 0 5px; font-style: normal; color: var(--ink-4); }
+.pv-k-err .pv-ks { color: var(--over); }
+
+/* ---------- 访客流向 ---------- */
+.pv-sk .ts-ph { margin-bottom: 4px; }
+.pv-lg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; font-size: 12px; color: var(--ink-3); }
+.pv-lg span { display: inline-flex; align-items: center; white-space: nowrap; }
+.pv-sk-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-3); }
+.pv-skw { overflow-x: auto; overflow-y: hidden; }
+.pv-skc { display: block; }
+.pv-skc text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.pv-rb { fill: var(--k); fill-opacity: .26; transition: fill-opacity .12s, opacity .12s; }
+.pv-sg { fill: var(--k); transition: opacity .12s; }
+.pv-th { fill: none; stroke: var(--k); stroke-width: 1.5; stroke-opacity: .8; transition: opacity .12s; }
+.pv-dot { fill: var(--k); transition: opacity .12s; }
+.pv-sh { font-size: 12px; fill: var(--ink-3); }
+.pv-sn { font-size: 17px; fill: var(--ink); }
+.pv-sv { font-size: 11.5px; fill: var(--ink-2); paint-order: stroke; stroke: var(--raise); stroke-width: 3px; stroke-linejoin: round; }
+.pv-cv rect { fill: var(--raise); stroke: var(--line); }
+.pv-cv text { font-size: 11.5px; fill: var(--ink-2); }
+.pv-cv:hover rect { stroke: var(--ink-4); }
+.pv-ln { font-size: 12.5px; fill: var(--ink-2); }
+.pv-lv { font-size: 12.5px; fill: var(--ink); }
+.pv-ld { fill: none; stroke: var(--ink-4); stroke-width: 1; }
+.pv-lx { font-size: 11.5px; fill: var(--ink-3); }
+.pv-pl { font-size: 12px; fill: var(--ink-2); }
+.pv-hit { fill: transparent; }
+.pv-ll { outline: none; }
+.pv-ll:focus-visible .pv-ln { text-decoration: underline; }
+.pv-skc.hl [data-lane]:not(.on) { opacity: .16; }
+.pv-skc.hl .pv-rb.on { fill-opacity: .5; }
+.pv-sk-how { max-width: none; margin: 12px 0 0; font-size: 12px; line-height: 1.65; color: var(--ink-3); }
+.pv-sk-how a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.pv-skd { margin: 8px 0 6px; font-size: 12.5px; }
+.pv-skd summary { width: fit-content; color: var(--ink-3); cursor: pointer; }
+.pv-skd summary:hover, .pv-skd[open] summary { color: var(--ink); }
+.pv-skt { margin-top: 8px; }
+.pv-skt td:first-child { white-space: nowrap; }
+/* 没装注册来源的站：只画访客从哪来 */
+.pv-sbars { display: grid; gap: 8px; padding: 4px 0; }
+.pv-sbar { display: grid; grid-template-columns: minmax(120px, 210px) minmax(0, 1fr) 64px 48px; align-items: center; gap: 12px; font-size: 12.5px; color: var(--ink-2); }
+.pv-sbar > span:first-child { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pv-sbt { height: 10px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.pv-sbt i { display: block; height: 100%; border-radius: 3px; background: var(--k); }
+.pv-sbar b { font-weight: 400; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.pv-sbar small { color: var(--ink-3); text-align: right; }
+
+/* ---------- AI 渠道、搜索 ---------- */
+.pv-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 16px; margin-top: 16px; }
+.pv-chain { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 4px; }
+.pv-chain::before { content: ''; position: absolute; top: 29px; right: calc(100% / 6); left: calc(100% / 6); border-top: 1.5px solid var(--ink-4); }
+.pv-cn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 0 4px; text-align: center; }
+.pv-cd { --d: 14px; display: block; width: var(--d); height: var(--d); margin: calc((58px - var(--d)) / 2) 0 calc((58px - var(--d)) / 2 + 6px); border-radius: 50%; background: var(--pv-ai); box-shadow: 0 0 0 4px var(--raise); }
+.pv-cd.none { border: 1.5px dashed var(--ink-4); background: var(--raise); }
+.pv-cn b { font: 400 19px/1.2 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pv-cn b .pv-dim { font-size: 12px; }
+.pv-cn small { font-size: 12px; color: var(--ink-2); }
+.pv-cn em { font-style: normal; font-size: 11.5px; line-height: 1.45; color: var(--ink-3); overflow-wrap: anywhere; }
+.pv-cr { position: absolute; top: 29px; z-index: 1; padding: 0 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--raise); font-size: 11.5px; line-height: 18px; color: var(--ink-2); white-space: nowrap; transform: translate(-50%, -50%); }
+
+.pv-se { display: grid; }
+.pv-se-h, .pv-se-r { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 72px; align-items: center; gap: 16px; }
+.pv-se-h { padding-bottom: 6px; font-size: 11.5px; color: var(--ink-3); }
+.pv-se-h span:last-child { text-align: right; }
+.pv-se-r { padding: 10px 0; border-top: 1px solid var(--line); color: inherit; }
+.pv-se-r:hover .pv-se-n b { text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: .2em; }
+.pv-se-n { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pv-se-n b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.pv-se-n small { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.pv-bb { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pv-bt { position: relative; height: 8px; border-radius: 3px; background: var(--fill); }
+.pv-bt i { display: block; height: 100%; border-radius: 3px; background: var(--pv-search); }
+.pv-bt em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink-2); }
+.pv-bv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.pv-bv b { font: 400 15px/1.3 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pv-bv .dv-d { font-size: 11.5px; }
+.pv-se-x { display: flex; flex-direction: column; align-items: flex-end; }
+.pv-se-x b { font: 400 15px/1.3 var(--sans); color: var(--ink); }
+.pv-se-x small { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.pv-q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pv-q > small { margin-right: 2px; font-size: 12px; color: var(--ink-3); }
+.pv-qc { display: inline-flex; align-items: baseline; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--fill); font-size: 12px; color: var(--ink-2); }
+.pv-qc i { font-style: normal; font-size: 10.5px; color: var(--ink-3); }
+.pv-qc b { font-weight: 400; color: var(--ink); }
+.pv-err-l { color: var(--over); }
+
+/* ---------- 外链、客服、项目 ---------- */
+.pv-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; margin-top: 16px; }
+.pv-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.pv-big > b { font: 400 30px/1.1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pv-big small { font-size: 13px; color: var(--ink-2); }
+.pv-big > span { margin-left: auto; font-size: 12.5px; color: var(--ink-3); }
+.pv-big > .pv-warn { margin-left: 6px; }
+.pv-warn { margin: 0; font-size: 12.5px; color: var(--over); }
+.pv-seg { display: flex; gap: 2px; height: 10px; }
+.pv-seg i { min-width: 4px; border-radius: 3px; }
+.pv-segl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-3); }
+.pv-segl i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2.5px; vertical-align: -1px; }
+.pv-segl b { font-weight: 400; color: var(--ink); }
+.pv-seg .s-indexed, .pv-segl .s-indexed { background: var(--ts-good); }
+.pv-seg .s-not_indexed, .pv-segl .s-not_indexed { background: var(--ink-3); }
+.pv-seg .s-unknown, .pv-segl .s-unknown { background: var(--fill-2); }
+.pv-seg .s-ordered, .pv-segl .s-ordered { border: 1.5px dashed var(--ink-4); }
+.pv-seg .s-other, .pv-segl .s-other { background: var(--ink-4); }
+.pv-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+.pv-mini span { display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; color: var(--ink-3); }
+.pv-mini b { font: 400 15px/1.3 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pv-next { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink); }
+.pv-next small { font-size: 11.5px; color: var(--ink-3); }
+.pv-next em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+
+/* ---------- 各处的原数：默认收着 ---------- */
+.pv-raw { margin-top: 18px; }
+.pv-raw > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; width: fit-content; padding: 6px 2px; list-style: none; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.pv-raw > summary::-webkit-details-marker { display: none; }
+.pv-raw > summary::before { content: '+'; width: 12px; font-weight: 400; color: var(--ink-3); }
+.pv-raw[open] > summary::before { content: '−'; }
+.pv-raw > summary small { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.pv-raw > summary:hover, .pv-raw[open] > summary { color: var(--ink); }
+.pv-raw .pv-grid { margin-top: 8px; }
+
+@media (max-width: 1180px) {
+  .pv-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .pv-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv-se-h, .pv-se-r { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 10px; }
+  .pv-sbar { grid-template-columns: minmax(90px, 140px) minmax(0, 1fr) 52px; }
+  .pv-sbar small { display: none; }
+}

@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "jot",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "src/server.mjs"
+      ],
+      "port": 8766
+    }
+  ]
+}

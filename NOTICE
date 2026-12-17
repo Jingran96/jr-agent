@@ -1,0 +1,42 @@
+jr-agent
+Copyright (c) 2026 Jingran96
+- GitHub: https://github.com/Jingran96
+- X (Twitter): https://x.com/jingran96
+- Website: https://jragent.app
+
+License
+-------
+The source code of jr-agent is licensed under the GNU Affero General Public
+License v3.0 (AGPL-3.0). See the LICENSE file for the full text.
+
+Trademarks, Brand & Original Assets
+-----------------------------------
+In accordance with Section 7(e) of the GNU AGPL v3.0, this license does not
+grant rights under trademark law to use the trade names, trademarks, or service
+marks of the author, including the "jr-agent" name and the "#" / "井" logo and
+icons (public/icons/* here, and the icons of the https://jragent.app website),
+other than for truthful factual reference.
+
+Separately from the source code, the following original artwork and promotional
+assets are the property of Jingran96 with all rights reserved (not licensed for
+standalone redistribution or reuse without permission):
+
+- public/bg/day.jpg
+- public/bg/night.jpg
+- the screenshots, Open Graph image and other images of the https://jragent.app
+  website (kept in a separate repository, not part of jr-agent)
+
+Commercial / closed-source licensing inquiries:
+https://x.com/jingran96 or https://github.com/Jingran96/jr-agent
+
+Third-Party Components
+----------------------
+The following third-party components remain governed by their own licenses:
+
+1. Google model-viewer
+   - Location: public/vendor/model-viewer.min.js
+   - License: BSD-3-Clause (see public/vendor/model-viewer.LICENSE)
+
+2. Natural Earth (1:110m country boundaries, simplified)
+   - Location: public/world.json
+   - License: Public Domain (https://www.naturalearthdata.com)
