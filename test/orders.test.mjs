@@ -28,7 +28,7 @@ const ago = (min) => new Date(Date.now() - (min / 100) * span * 60e3);
 const utc = (d) => d.toISOString().slice(0, 19); // 库里的样子：UTC、不带时区
 // 假的共享脚本：--list 列两个站；demo3d 的 orders 给两单
 const dbRows = [
-  { order_no: 'h-2', paid_at: utc(ago(20)), amount: 990, currency: 'usd', paid_amount: 990, paid_currency: 'usd', product: 'Starter', plan: 'Starter', pay_type: 'one-time', pay_interval: null, provider: 'stripe', credits: 300, first_paid: true, customer_name: 'Evie', customer_email: 'evie@example.com', country: 'NL', invoice_url: null },
+  { order_no: 'h-2', paid_at: utc(ago(20)), amount: 990, currency: 'usd', paid_amount: 990, paid_currency: 'usd', product: 'Starter', plan: 'Starter', pay_type: 'one-time', pay_interval: null, provider: 'stripe', credits: 300, first_paid: true, customer_name: 'Evie', customer_email: 'evie@example.com', country: 'NL', invoice_url: null, src_source: 'chatgpt', src_referrer: 'https://t.co/example' },
   { order_no: 'h-1', paid_at: utc(ago(90)), amount: 3990, currency: 'usd', paid_amount: 4390, paid_currency: 'usd', product: 'Creator', plan: 'Creator', pay_type: 'renew', pay_interval: 'month', provider: 'stripe', credits: 1200, first_paid: false, customer_name: 'Jos', customer_email: 'jos@example.com', country: 'fr', invoice_url: 'https://invoice.stripe.com/i/x' },
 ];
 // people 指标：demo3d 注册了三个人（一个付了、一个下单没付、一个昨天的），两张没付成的单（同一个人，后来付了一张）
@@ -195,6 +195,17 @@ test('订单页：业务库的和飞书的合在一起，同一个站以业务�
 
   const b = await ordersBoard({ days: 1 });
   assert.deepEqual(b.orders.map((o) => `${o.source}:${o.domain}:${o.order_no}`), ['db:demo3d.ai:h-2', 'feishu:demoimg.ai:cs_test_1', 'db:demo3d.ai:h-1']);
+  assert.deepEqual(b.orders[0].source_conflict, {
+    source: { key: 'ai', label: 'AI', detail: 'chatgpt' },
+    referrer: { key: 'social', label: '社交', detail: 't.co' },
+  });
+  assert.deepEqual(b.orders[0].channel, b.orders[0].source_conflict.referrer);
+  assert.equal(b.orders[0].src.source, 'chatgpt');
+  assert.equal(b.orders[0].src.referrer, 'https://t.co/example');
+  assert.deepEqual(b.channels, [
+    { key: 'social', label: '社交', orders: 1 },
+    { key: 'unknown', label: '没记到', orders: 2 },
+  ]);
   assert.equal(b.orders[2].country, 'FR');
   assert.equal(b.orders[2].type, 'renew');
   assert.deepEqual(b.today, { orders: 3, first: 2, returning: 1, money: { usd: 990 + 2990 + 3990 } });
@@ -207,6 +218,9 @@ test('订单页：业务库的和飞书的合在一起，同一个站以业务�
 
   const text = await ordersTool({ days: 1 });
   assert.match(text, /合计：3 单 \$79\.70（新客 2、老客 1）/);
+  assert.match(text, /社交 1、没记到 2/);
+  assert.match(text, /来源 社交 t\.co/);
+  assert.match(text, /来源冲突（记录的来源 AI chatgpt，引荐站 社交 t\.co）/);
   assert.match(text, /demoimg\.ai \$29\.90 新订阅 新客 DE Pro Monthly — Kelly Chen kelly@example\.com/);
   assert.match(text, /demo3d\.ai \$39\.90（实付 \$43\.90） 续费 老客 FR/);
   assert.match(await ordersTool({ site: 'demoimg', days: 1 }), /合计：1 单 \$29\.90/);
@@ -216,6 +230,13 @@ test('订单页：业务库的和飞书的合在一起，同一个站以业务�
 test('来源归类：付费、AI、搜索、社交、邮件、引荐、直接访问、没记到', () => {
   const k = (x) => classifySource(x).key;
   assert.equal(k({ source: 'chatgpt.com' }), 'ai');
+  assert.deepEqual(classifySource({ source: 'chatgpt', referrer: 'https://t.co/abc' }), { key: 'social', label: '社交', detail: 't.co' });
+  assert.equal(k({ source: 'chatgpt.com', referrer: 'https://www.google.com/' }), 'search');
+  assert.equal(k({ source: 'google', referrer: 'https://x.com/' }), 'social');
+  assert.equal(k({ source: 'chatgpt', referrer: 'https://accounts.google.com/' }), 'ai');
+  assert.equal(k({ source: 'chatgpt', referrer: 'https://t.co/link', medium: 'cpc' }), 'paid');
+  assert.equal(k({ source: 'chatgpt', referrer: 'https://t.co/link', click: 'gclid' }), 'paid');
+  assert.equal(k({ source: 'chatgpt', referrer: '(none)' }), 'ai');
   assert.equal(k({ referrer: 'https://gemini.google.com/app' }), 'ai'); // 先算 AI，不算 Google
   assert.equal(k({ source: 'google.com' }), 'search'); // shipany 站没 utm 时把引荐站存进了 utm_source
   assert.deepEqual(classifySource({ referrer: 'https://www.bing.com/search?q=x' }), { key: 'search', label: '自然搜索', detail: 'bing.com' });
@@ -270,11 +291,45 @@ test('卡片 → 一单：第几单、来源、落地页、注册时间、付款
   assert.equal(o.tasks_text, '12 次（图片 10、视频 2）');
   assert.equal(o.models, 'nano-banana-pro 8、sora-2 2');
   assert.equal(o.credits_before, '120 积分');
+  assert.equal(o.source_conflict, null);
   // 旧卡片没有这几项：都是空，不出错
   const old = cardOrder(parseCard(rawCard({ paidAt: '2026年12月6日 16:10:52' })), { sites: [] });
   assert.equal(old.seq, null);
   assert.equal(old.channel, null);
   assert.equal(old.signup_at, null);
+  assert.equal(old.source_conflict, null);
+});
+
+test('订单来源冲突按引荐站计，保留原始来源，排除付费和站内回跳', () => {
+  const site = { site: 'example', domain: 'x.com' };
+  const cases = [
+    { source: 'chatgpt.com', referrer: 'https://www.reddit.com/r/example', expected: 'social' },
+    { source: 'x', referrer: 'https://chat.openai.com', expected: 'ai' },
+    { source: 'chatgpt', referrer: 'https://chat.openai.com' },
+    { source: 'x', referrer: 'https://t.co/example' },
+    { source: 'chatgpt', referrer: 'https://app.x.com/' },
+    { source: 'chatgpt', referrer: 'https://accounts.google.com/' },
+    { source: 'chatgpt', referrer: 'https://blog.example.com/' },
+    { source: 'campaign-name', referrer: 'https://t.co/example' },
+    { source: 'chatgpt', referrer: '(none)' },
+    { source: null, referrer: 'https://t.co/example' },
+    { source: 'google', medium: 'cpc', referrer: 'https://t.co/example' },
+  ];
+  for (const { source, medium, referrer, expected } of cases) {
+    const o = dbOrder({ src_source: source, src_medium: medium, src_referrer: referrer }, site);
+    assert.equal(o.source_conflict?.referrer.key, expected, `${source} / ${medium || ''} / ${referrer}`);
+    if (expected) assert.deepEqual(o.channel, o.source_conflict.referrer);
+  }
+  const card = rawCard({ paidAt: '2026年12月6日 16:10:52', insights: {
+    来源: '🤖 AI · chatgpt.com（注册后才记到）', 引荐站: 't.co', 最近来源: '🔍 自然搜索 · google.com',
+  } });
+  const o = cardOrder(parseCard(card), { sites: [{ domain: 'demoimg.ai', project: 'demoimg' }] });
+  assert.deepEqual(o.channel, { key: 'social', label: '社交', detail: 't.co', late: true });
+  assert.equal(o.last_channel.key, 'search');
+  assert.deepEqual(o.source_conflict, {
+    source: { key: 'ai', label: 'AI', detail: 'chatgpt.com' },
+    referrer: { key: 'social', label: '社交', detail: 't.co' },
+  });
 });
 
 test('库里的一行 → 一单：第几单、累计、注册时间、来源归类', () => {
@@ -343,6 +398,12 @@ test('库里的一行 → 一个注册的人、一张没付成的单', () => {
   assert.equal(s.paid_cents, 0);
   assert.deepEqual(s.last, { at: '2026-12-11T17:19:07.000Z', status: 'created', amount: 2399, currency: 'usd', product: 'Pro' });
   assert.equal(s.channel.key, 'search');
+  const forwarded = { src_source: 'chatgpt', src_referrer: 'https://t.co/forwarded' };
+  for (const makeRow of [dbSignup, dbCheckout]) {
+    const row = makeRow(forwarded, { site: 'h', domain: 'h.ai' });
+    assert.equal(row.channel.key, 'social');
+    assert.equal(row.source_conflict.source.key, 'ai');
+  }
   const c = dbCheckout({ order_no: 'o1', created_at: '2026-12-11T18:51:12', status: 'completed', amount: 14388, currency: 'usd', pay_type: 'one_time', pay_interval: 'one-time', later_paid_at: null }, { site: 'h', domain: 'h.ai' });
   assert.equal(c.state, 'failed');
   assert.equal(c.type, 'one-time');
@@ -374,6 +435,8 @@ test('用户页：一个站的注册用户，和成功、失败、没付合在�
   assert.deepEqual(b.signups.map((s) => `${s.name}:${s.credits_left}:${s.orders_paid}`), ['Ann:0:0', 'Bo:1200:1']);
   // 新的在前：20 分钟前成功、30 分钟前失败、50 分钟前没付、90 分钟前成功
   assert.deepEqual(b.payments.map((p) => `${p.order_no}:${p.state}`), ['h-2:paid', 'c-2:failed', 'c-1:unpaid', 'h-1:paid']);
+  assert.equal(b.payments[0].channel.key, 'social');
+  assert.equal(b.payments[0].source_conflict.source.detail, 'chatgpt');
   assert.deepEqual([b.people.ok, b.orders.ok, b.total_signups], [true, true, 5]);
   assert.deepEqual(b.list.map((s) => s.domain), ['demo3d.ai', 'demoimg.ai']);
 });

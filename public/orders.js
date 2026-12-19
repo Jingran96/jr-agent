@@ -15,6 +15,7 @@ const OD_WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '�
 const OD_PAST_DAYS = 89; // 和 src/orders.mjs 的 ORDERS_PAST_DAYS 一样
 // 来源的几类，顺序就是来源那一行的顺序；没记到放最后
 const OD_CH = { ai: 'AI', search: '自然搜索', paid: '付费广告', social: '社交', referral: '引荐', email: '邮件', direct: '直接访问', unknown: '没记到' };
+const OD_CONFLICT = '来源冲突';
 let odRegion = null;
 try {
   odRegion = new Intl.DisplayNames(['zh-CN'], { type: 'region' });
@@ -80,6 +81,7 @@ function odTally(list) {
 }
 const odTallyText = (t) => `${tvN(pjNum(t.orders))} 单 · ${tvN(esc(odSum(t.money)))}${t.orders ? ` · 新客 ${tvN(pjNum(t.first))}` : ''}`;
 const odChKey = (o) => o.channel?.key || 'unknown';
+const odSourceMatches = (o, key) => key === 'conflict' ? Boolean(o.source_conflict) : odChKey(o) === key;
 /** 几单各从哪类来：[[key, 单数]]，按 OD_CH 的顺序 */
 function odMix(list) {
   const n = {};
@@ -177,13 +179,19 @@ function odMixBar(list) {
   const mix = odMix(list);
   if (!list.length) return '';
   const known = list.filter((o) => odChKey(o) !== 'unknown').length;
+  const conflicts = list.filter((o) => o.source_conflict).length;
+  const conflictOnly = OD.ch === 'conflict';
   return `<div class="od-mix">
     <span class="od-mix-l" title="客户第一次来时记下的来源，按单数">从哪来</span>
     <div class="od-mix-bar" aria-hidden="true">${mix.map(([k, n]) => `<i class="od-ch-${k}" style="flex:${n}"></i>`).join('')}</div>
     <div class="od-mix-keys" role="group" aria-label="只看哪类来源">${mix.map(([k, n]) => `<button class="od-mix-k${OD.ch === k ? ' on' : ''}" data-od-ch="${k}"><i class="od-dot od-ch-${k}"></i>${OD_CH[k]}<small>${tvN(pjNum(n))}</small></button>`).join('')}</div>
+    ${conflicts ? `<button type="button" class="od-mix-k od-mix-conflict${conflictOnly ? ' on' : ''}" data-od-ch="conflict" aria-pressed="${conflictOnly}" title="只看记录的来源和引荐站指向不同渠道的订单">${OD_CONFLICT}<small>${tvN(pjNum(conflicts))} 单</small></button>` : ''}
     ${known < list.length ? `<span class="od-mix-n">${tvN(pjNum(known))} / ${tvN(pjNum(list.length))} 单记到了来源</span>` : ''}
   </div>`;
 }
+
+const odConflictText = ({ source, referrer }) => `原始来源为 ${source.label} · ${source.detail}，按引荐站 ${referrer.detail} 计入${referrer.label}`;
+const odConflictTag = (o) => o.source_conflict ? `<span class="od-tag od-conflict" title="${esc(odConflictText(o.source_conflict))}">${OD_CONFLICT}</span>` : '';
 
 /** 来源的小标：类别加原始来源（chatgpt.com、google / cpc） */
 function odChTag(o) {
@@ -191,7 +199,7 @@ function odChTag(o) {
   const c = o.channel;
   const detail = c?.detail || '';
   const tip = k === 'unknown' ? (c ? '这个客户来的时候没记下来源' : '这单没带来源信息') : `${OD_CH[k]}${detail ? ` · ${detail}` : ''}${c?.late ? '（注册后才记到）' : ''}${o.src?.landing ? `，落地页 ${o.src.landing}` : ''}`;
-  return `<span class="od-src" title="${esc(tip)}"><b><i class="od-dot od-ch-${k}"></i>${OD_CH[k]}</b>${detail || o.src?.landing ? `<small>${esc(detail || o.src.landing)}</small>` : ''}</span>`;
+  return `<span class="od-src" title="${esc(tip)}"><b><i class="od-dot od-ch-${k}"></i>${OD_CH[k]}</b>${detail || o.src?.landing ? `<small>${esc(detail || o.src.landing)}</small>` : ''}${odConflictTag(o)}</span>`;
 }
 
 function odRow(o, i, withDate) {
@@ -203,7 +211,7 @@ function odRow(o, i, withDate) {
   const cc = o.country ? `<span class="od-cc" title="${esc(odCountry(o.country))}">${esc(o.country)}</span>` : '<span class="od-cc dim" title="支付渠道没给国家">--</span>';
   const name = odName(o);
   const plan = o.plan && o.plan !== o.product && !String(o.product || '').includes(o.plan) ? ` / ${o.plan}` : '';
-  const q = esc(`${name} ${o.project || ''} ${o.name || ''} ${o.email || ''} ${o.product || ''} ${o.country || ''} ${odCountry(o.country)} ${OD_TYPE[o.type] || ''} ${OD_CH[odChKey(o)]} ${o.channel?.detail || ''} ${o.src?.landing || ''} ${o.src?.campaign || ''}`.toLowerCase());
+  const q = esc(odQ(o));
   const inv = o.invoice_url ? `<a class="od-inv" href="${esc(o.invoice_url)}" target="_blank" rel="noreferrer noopener" title="打开支付渠道的账单页">账单</a>` : '';
   const d = new Date(o.at);
   return `<div class="od-row" data-q="${q}" data-od-i="${i}" style="--pc:${odCardColor(o)}" role="button" tabindex="0" aria-label="看这单的详情">
@@ -288,6 +296,7 @@ function odFacts(o) {
       ] },
       { key: 'src', title: '从哪来', note: srcNote, rows: [
         ['来源', chText || '<span class="od-dd-dim">没记到</span>'],
+        [OD_CONFLICT, o.source_conflict ? esc(odConflictText(o.source_conflict)) : ''],
         ['最近来源', last, '最后一次带着广告或链接参数来时的来源'],
         ['落地页', odLanding(o), '第一次来时打开的页面'],
         ['引荐站', o.src?.referrer ? esc(o.src.referrer) : '', '浏览器给的来路（ChatGPT 常常不给）'],
@@ -405,10 +414,11 @@ function odCardSrc(o) {
     ['引荐站', s.referrer && s.referrer !== ch?.detail ? esc(s.referrer) : '', '浏览器给的来路'],
     ['广告系列', s.campaign ? esc(s.campaign) : '', 'utm_campaign'],
     ['链接参数', utm && (s.medium || s.source !== ch?.detail) ? esc(utm) : '', '链接上带的 utm 参数'],
+    ['原始来源', o.source_conflict && !s.source ? esc(o.source_conflict.source.detail) : '', '付款通知记录的来源'],
     ['最近一次', last, '最后一次带着广告或链接参数来时的来源'],
   ].filter((r) => r[1]);
   return `<section class="od-cs od-cs-src od-ch-${k}"><h5>从哪来</h5>
-    <div class="od-cs-lead">${lead}</div>
+    <div class="od-cs-lead">${lead}${odConflictTag(o)}</div>
     ${rows.length ? `<dl>${rows.map(([l, v, tip, cls]) => `<dt>${l}</dt><dd${cls ? ` class="${cls}"` : ''} title="${esc(tip)}">${v}${cls === 'land' && /<a /.test(v) ? odLinkIc : ''}</dd>`).join('')}</dl>` : ''}
   </section>`;
 }
@@ -916,7 +926,7 @@ function odSide(d, list) {
 }
 
 /** 流水要列的单：这一页的单，再按来源、搜索筛 */
-const odQ = (o) => `${odName(o)} ${o.project || ''} ${o.name || ''} ${o.email || ''} ${o.product || ''} ${o.plan || ''} ${o.country || ''} ${odCountry(o.country)} ${OD_TYPE[o.type] || ''} ${OD_CH[odChKey(o)]} ${o.channel?.detail || ''} ${o.src?.landing || ''} ${o.src?.referrer || ''} ${o.src?.campaign || ''} ${o.order_no || ''}`.toLowerCase();
+const odQ = (o) => `${odName(o)} ${o.project || ''} ${o.name || ''} ${o.email || ''} ${o.product || ''} ${o.plan || ''} ${o.country || ''} ${odCountry(o.country)} ${OD_TYPE[o.type] || ''} ${OD_CH[odChKey(o)]} ${o.channel?.detail || ''} ${o.source_conflict?.source.detail || ''} ${o.src?.landing || ''} ${o.src?.referrer || ''} ${o.src?.campaign || ''} ${o.order_no || ''}`.toLowerCase();
 /** 点了的那根柱子：哪些单算在里面、叫什么（“12 月 2 日 周三”“今天 14:00–14:59”） */
 function odPickInfo() {
   if (OD.pick === null || !OD.buckets) return null;
@@ -932,9 +942,9 @@ function odFlowList() {
   const fx = odFocusSeries(scope);
   const pk = odPickInfo();
   const base = scope.filter((o) => (!fx || fx.f(o)) && (!pk || pk.match(o)));
-  if (OD.ch && !base.some((o) => odChKey(o) === OD.ch)) OD.ch = '';
+  if (OD.ch && !base.some((o) => odSourceMatches(o, OD.ch))) OD.ch = '';
   const q = OD.q.trim().toLowerCase();
-  const list = base.filter((o) => (!OD.ch || odChKey(o) === OD.ch) && (!q || odQ(o).includes(q)));
+  const list = base.filter((o) => (!OD.ch || odSourceMatches(o, OD.ch)) && (!q || odQ(o).includes(q)));
   return { base, list, fx, pk };
 }
 
@@ -967,13 +977,15 @@ function odFlowInner() {
   const x = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6M11 5l-6 6" stroke-linecap="round"/></svg>';
   const chip = (key, html, label) => `<button type="button" class="od-fc" data-od-unset="${key}" aria-label="不再只看${esc(label)}" title="去掉这个筛选">${html}${x}</button>`;
   const q = OD.q.trim();
+  const conflictOnly = OD.ch === 'conflict';
+  const sourceLabel = conflictOnly ? OD_CONFLICT : OD_CH[OD.ch];
   const chips = [
     pk && chip('pick', `<svg class="od-fc-i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>${esc(pk.label)}`, pk.label),
     fx && chip('focus', `<i class="od-sw" style="background:${fx.color}"></i>${esc(fx.label)}`, fx.label),
-    OD.ch && chip('ch', `<i class="od-dot od-ch-${OD.ch}"></i>${OD_CH[OD.ch]}`, OD_CH[OD.ch]),
+    sourceLabel && chip('ch', `${conflictOnly ? '' : `<i class="od-dot od-ch-${OD.ch}"></i>`}${sourceLabel}`, sourceLabel),
     q && chip('q', `“${esc(q)}”`, `搜“${q}”`),
   ].filter(Boolean);
-  const what = [pk?.label, fx?.label, OD.ch && OD_CH[OD.ch], q && `“${q}”`].filter(Boolean).join(' · ');
+  const what = [pk?.label, fx?.label, sourceLabel, q && `“${q}”`].filter(Boolean).join(' · ');
   const body = !list.length
     ? `<div class="none od-none">${what ? `${esc(what)}：没有对得上的订单` : `${esc(OD.project || '')}这段时间没有付款成功的订单${OD.data.days < 90 && !OD.data.day ? '，可以换成 30 天或 90 天看看' : ''}`}</div>`
     : [...days].map(([day, rows]) => {

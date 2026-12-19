@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { localDate, localIso } from './config.mjs';
+import { RETURN_REFERRERS } from './flow.mjs';
 import { loadSqlite } from './gsc.mjs';
 import { domainProjects } from './projects.mjs';
 import { redact } from './redact.mjs';
@@ -182,12 +183,15 @@ export function cardOrder(parsed, { sent = null, id = null, sites } = {}) {
   const product = String(f['商品 / 套餐'] || '').replace(/\s*\([^()]*\)\s*$/, '').trim();
   const at = parseCnTime(f['支付时间']) ?? sent;
   if (!at) return null;
+  const domain = brandDomain(brand, sites);
+  const referrer = dash(f['引荐站']);
+  const channel = cardChannel(f['来源']);
   return {
     source: 'feishu',
     id: id || f['订单 ID'] || null,
     order_no: f['订单 ID'] || null,
     brand,
-    domain: brandDomain(brand, sites),
+    domain,
     at: new Date(at).toISOString(),
     amount: money?.minor ?? null,
     currency: money?.currency ?? null,
@@ -218,10 +222,10 @@ export function cardOrder(parsed, { sent = null, id = null, sites } = {}) {
       medium: null,
       campaign: dash(f['广告系列']),
       landing: dash(f['落地页']),
-      referrer: dash(f['引荐站']),
+      referrer,
       first_visit: isoOf(parseCnTime(f['首次访问'])),
     },
-    channel: cardChannel(f['来源']),
+    ...applyReferrer(channel, referrer, domain),
     last_channel: cardChannel(f['最近来源']),
   };
 }
@@ -288,8 +292,8 @@ export function hostOf(v) {
   return s.replace(/^www\./, '').split(/[/?#]/)[0];
 }
 
-/** { source, medium, campaign, referrer, landing, click } → { key, label, detail }。detail 是原始的来源（google.com、google / cpc），没有就空 */
-export function classifySource({ source = null, medium = null, referrer = null, landing = null, click = null } = {}) {
+/** 匹配来源信号。单独匹配两边用来核对，合并匹配给出没有冲突时的默认渠道。 */
+function matchChannel({ source = null, medium = null, referrer = null, landing = null, click = null }) {
   const src = hostOf(source);
   const med = String(medium ?? '').trim().toLowerCase();
   const ref = hostOf(referrer);
@@ -303,6 +307,35 @@ export function classifySource({ source = null, medium = null, referrer = null, 
   if (src || ref) return out('referral', src || ref);
   if (String(landing ?? '').trim() && !/^\((none|unknown)\)$/.test(String(landing).trim())) return out('direct');
   return out('unknown');
+}
+
+const CONFLICT_CHANNELS = ['ai', 'search', 'social', 'email'];
+
+/** 两边渠道明确且不同时按引荐站算。飞书卡片的来源本身就是已归类的记录。 */
+function applyReferrer(channel, referrer, domain, recorded = channel) {
+  const original = { channel, source_conflict: null };
+  if (channel?.key === 'paid' || !recorded?.detail || !CONFLICT_CHANNELS.includes(recorded.key)) return original;
+  const host = hostOf(referrer);
+  const ownHost = hostOf(domain);
+  if (!host || RETURN_REFERRERS.includes(host) || (ownHost && (host === ownHost || host.endsWith(`.${ownHost}`)))) return original;
+  const entry = matchChannel({ referrer: host });
+  if (entry.key === recorded.key || !CONFLICT_CHANNELS.includes(entry.key)) return original;
+  const { key, label, detail } = recorded;
+  return {
+    channel: { ...channel, ...entry },
+    source_conflict: { source: { key, label, detail }, referrer: entry },
+  };
+}
+
+function dbAttribution(src = {}, domain) {
+  const channel = matchChannel(src);
+  const recorded = matchChannel({ source: src.source });
+  return applyReferrer(channel, src.referrer, domain, recorded);
+}
+
+/** 返回订单实际计入的渠道，包含类别、名称和来源明细。 */
+export function classifySource(src, domain) {
+  return dbAttribution(src, domain).channel;
 }
 
 /** 卡片上写好的来源（“🔍 自然搜索 · google.com（注册后才记到）”）→ { key, label, detail, late } */
@@ -330,15 +363,7 @@ const low = (s) => (s ? String(s).toLowerCase() : null);
 
 export function dbOrder(r, { site, domain }) {
   const type = { 'one-time': 'one-time', onetime: 'one-time', one_time: 'one-time', subscription: 'subscription', renew: 'renew', renewal: 'renew' }[low(r.pay_type)] || low(r.pay_type) || null;
-  const txt = (v, n) => (v === null || v === undefined || String(v).trim() === '' ? null : String(v).trim().slice(0, n));
-  const src = {
-    source: txt(r.src_source, 200),
-    medium: txt(r.src_medium, 100),
-    campaign: txt(r.src_campaign, 200),
-    landing: txt(r.src_landing, 500),
-    referrer: txt(r.src_referrer, 300),
-    first_visit: r.src_first_visit ? utcIso(r.src_first_visit) : null,
-  };
+  const src = srcOf(r);
   return {
     source: 'db',
     id: r.order_no || null,
@@ -371,7 +396,7 @@ export function dbOrder(r, { site, domain }) {
     models: null,
     credits_before: null,
     src,
-    channel: classifySource(src),
+    ...dbAttribution(src, domain),
     last_channel: null,
   };
 }
@@ -579,7 +604,7 @@ export function dbSignup(r, { site, domain, project = null }) {
       : null,
     stage: signupStage(counts),
     src,
-    channel: classifySource(src),
+    ...dbAttribution(src, domain),
   };
 }
 
@@ -613,7 +638,7 @@ export function dbCheckout(r, { site, domain, project = null }) {
       ? { at: utcIso(r.later_paid_at), order_no: r.later_order_no || null, amount: num(r.later_amount), currency: low(r.later_currency), product: r.later_product || null }
       : null,
     src,
-    channel: classifySource(src),
+    ...dbAttribution(src, domain),
   };
 }
 
@@ -713,7 +738,7 @@ export function paidRecord(o, person = null) {
     name: o.name, email: o.email, signup_at: o.signup_at || person?.at || null,
     tasks_before: o.tasks_before ?? null, credits_left: person?.credits_left ?? null, user_paid: o.user_orders ?? null,
     credits: o.credits ?? null, seq: o.seq ?? null, country: o.country ?? null, invoice_url: o.invoice_url ?? null,
-    later: null, src: o.src || {}, channel: o.channel || null,
+    later: null, src: o.src || {}, channel: o.channel || null, source_conflict: o.source_conflict ?? null,
   };
 }
 
@@ -771,13 +796,15 @@ const mixText = (orders) => channelMix(orders).map((c) => `${c.label} ${c.orders
 /** 一单从哪来、第几单、付款前做了什么，一行字（都没有就空） */
 function insightText(o) {
   const ch = o.channel;
+  const conflict = o.source_conflict;
   const parts = [];
   if (o.seq) parts.push(`第 ${o.seq} 单${o.user_orders && o.user_orders > o.seq ? `（到现在共 ${o.user_orders} 单）` : ''}`);
   if (ch && ch.key !== 'unknown') parts.push(`来源 ${ch.label}${ch.detail ? ` ${one(ch.detail, 60)}` : ''}${ch.late ? '（注册后才记到）' : ''}`);
   if (o.last_channel && o.last_channel.key !== 'unknown' && (o.last_channel.key !== ch?.key || o.last_channel.detail !== ch?.detail)) parts.push(`最近来源 ${o.last_channel.label}${o.last_channel.detail ? ` ${one(o.last_channel.detail, 60)}` : ''}`);
   if (o.src?.campaign) parts.push(`广告系列 ${one(o.src.campaign, 60)}`);
   if (o.src?.landing) parts.push(`落地页 ${one(o.src.landing, 100)}`);
-  if (o.src?.referrer && hostOf(o.src.referrer) !== ch?.detail) parts.push(`引荐站 ${one(o.src.referrer, 80)}`);
+  if (conflict) parts.push(`来源冲突（记录的来源 ${conflict.source.label} ${one(conflict.source.detail, 60)}，引荐站 ${conflict.referrer.label} ${conflict.referrer.detail}）`);
+  else if (o.src?.referrer && hostOf(o.src.referrer) !== ch?.detail) parts.push(`引荐站 ${one(o.src.referrer, 80)}`);
   if (o.signup_at) {
     const h = (Date.parse(o.at) - Date.parse(o.signup_at)) / 36e5;
     parts.push(`注册后 ${h < 1 ? `${Math.max(0, Math.round(h * 60))} 分钟` : h < 48 ? `${Math.round(h)} 小时` : `${Math.round(h / 24)} 天`}付款`);

@@ -325,6 +325,7 @@ node <jr-agent 目录>/bin/jot.mjs add "下周三前写完退款流程"
 点一单，右边抽屉里是这一单的全部（右上“看 <项目> 的流水”进这个项目）：客户（名字、邮箱、国家、第几单、到现在一共几单、一共付了多少）、从哪来（来源类别和原始来源、最近一次带广告参数来时的来源、落地页（点了打开那一页）、引荐站、广告系列、utm 参数）、付款以前（第一次来的时间、注册时间和注册后多久付的款、付款前生成了几次、常用模型、付款前用掉多少积分）、这一单（付款时间、渠道、计费周期、订单号、账单、项目、数据来自哪）。Esc 或点外面关掉。对话里问“今天几单、谁买的、买的人从哪来”，Agent 用 `site_orders` 工具查同一份数据（能带 `day` 看过去某一天），每单后面跟着第几单、来源、落地页、注册多久后付款、付款前生成几次。
 
 - **来源怎么归类**（`src/orders.mjs` 的 `classifySource`；站点代码给付款卡片写来源时最好用同一套，两边才对得上）：先看付费（utm_medium 像 cpc / ppc / paid… / display、utm_source 像 google_ads、有广告点击 id），再按 utm_source 和引荐站认 AI（chatgpt.com、perplexity、claude.ai、gemini.google.com、copilot、deepseek、kimi、豆包、grok、poe…，gemini 先算 AI 不算 Google）、自然搜索（google.*、bing、duckduckgo、yahoo、yandex、百度、naver…）、社交（x.com、t.co、facebook、reddit、youtube、tiktok、linkedin、discord、telegram、小红书、b 站、知乎…）、邮件，别的来路算引荐；只记到落地页、没来路也没 utm 的是直接访问；什么都没记的是“没记到”。不少 shipany 站没 utm 时把引荐站域名存进了 utm_source（google.com），所以 utm_source 也按域名认
+- **来源冲突时按引荐站算**。如果链接上的 `utm_source`（飞书付款通知里的“来源”）和浏览器提供的引荐站指向两个不同的已知渠道，订单只计入引荐站对应的渠道。比如从 X 打开带 `utm_source=chatgpt` 的链接，引荐站是 `t.co`，这单就计入社交。点流水上方的“来源冲突”可筛出这些订单，点开详情能看到原始来源和引荐站。付费广告优先识别，本站、登录和付款回跳不参与冲突判断。缺少引荐站时，单凭链接参数无法判断是否经过转发。
 - **来源是谁记的**：只是站点代码在客户第一次来时记下的那几项，jr-agent 不另外猜。按老做法装的站记在 user 表的 utm_source / landing_page / referrer 上；装了 `jr_signup_source` 表、但站点代码还没往里写的站，只有模板自带的 user.utm_source，所以多数单是“没记到”（见上面“注册来源”）。飞书卡片要站点代码发卡片时把来源写上（见下面），以前发的卡片都没有
 
 - **两个来源**（`src/orders.mjs` 的 `ordersBoard`）：
